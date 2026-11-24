@@ -1,0 +1,38 @@
+{
+  "name": "playwright-universal-test-hub",
+  "version": "1.0.0",
+  "description": "Universal, pre-written Playwright test suite for Web & API quality audits across all projects",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:report": "playwright show-report",
+    "test:basics": "playwright test tests/basics",
+    "test:frontend": "playwright test tests/frontend",
+    "test:api": "playwright test tests/api --project=api",
+    "test:security": "playwright test tests/security",
+    "test:all": "playwright test",
+    "test:target": "cross-env TARGET_URL=$npm_config_url playwright test"
+  },
+  "keywords": [
+    "playwright",
+    "testing",
+    "automation",
+    "qa",
+    "accessibility",
+    "security-audit",
+    "api-testing",
+    "frontend-testing"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.50.1",
+    "@types/node": "^22.13.4",
+    "dotenv": "^16.4.7",
+    "typescript": "^5.7.3"
+  }
+}
