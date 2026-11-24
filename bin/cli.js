@@ -323,8 +323,6 @@ runner.on('close', (code) => {
 // Parse test results and render clean executive table
 function renderExecutiveSummary(exitCode) {
   const reportJsonPath = path.join(packageRoot, 'test-results', 'report.json');
-  const reportHtmlPath = path.join(packageRoot, 'playwright-report', 'index.html');
-  const fileUrl = encodeURI('file:///' + reportHtmlPath.replace(/\\/g, '/'));
 
   let stats = { expected: 0, unexpected: 0, duration: 0 };
   const categories = {
@@ -403,9 +401,6 @@ ${c.cyan}┌──────────────────────�
   const statusColor = isSuccess ? c.green : c.red;
   console.log(`│ Status : ${statusColor}${c.bold}${statusText.padEnd(26)}${c.reset}  Time: ${(durationSec + 's').padEnd(10)} │`);
   console.log(`${c.cyan}└─────────────────────────────────────────────────────────────┘${c.reset}
-
-${c.bold}📊 Interactive HTML Report Link:${c.reset}
-   ${c.cyan}${fileUrl}${c.reset}
 
 ${c.dim}💡 Run '${c.reset}${c.green}npx playwright-hub report${c.reset}${c.dim}' to launch the full visual dashboard.${c.reset}
 `);
