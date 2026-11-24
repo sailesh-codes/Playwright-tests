@@ -196,20 +196,24 @@ if (!targetUrl.startsWith('http://') && !targetUrl.startsWith('https://')) {
   }
 }
 
-// Ensure browser binary exists
+// Ensure browser binary exists automatically on any computer
 function ensureBrowsersInstalled() {
-  const result = spawnSync('npx', ['playwright', 'install', '--dry-run', 'chromium'], {
+  try {
+    const { chromium } = require('@playwright/test');
+    const browserPath = chromium.executablePath();
+    if (fs.existsSync(browserPath)) {
+      return; // Chromium is already installed and ready!
+    }
+  } catch {
+    // Proceed to install if check throws
+  }
+
+  console.log(`${c.yellow}Playwright browser binaries not detected. Downloading Chromium (one-time setup)...${c.reset}`);
+  spawnSync('npx', ['playwright', 'install', 'chromium'], {
     cwd: packageRoot,
+    stdio: 'inherit',
     shell: true,
   });
-  if (result.status !== 0) {
-    console.log(`${c.yellow}Installing Chromium binary (one-time setup)...${c.reset}`);
-    spawnSync('npx', ['playwright', 'install', 'chromium'], {
-      cwd: packageRoot,
-      stdio: 'inherit',
-      shell: true,
-    });
-  }
 }
 
 ensureBrowsersInstalled();
