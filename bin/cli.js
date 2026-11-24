@@ -102,47 +102,18 @@ if (command === 'list' || command === 'ls' || command === 'list-tests') {
 
   console.log(`
 ${c.cyan}${c.bold}┌─────────────────────────────────────────────────────────────┐
-│             🎭 PLAYWRIGHT-HUB: AVAILABLE TESTS              │
-│                 Total: 45 Audits in 12 Specs                │
+│             🎭 PLAYWRIGHT-HUB: AUDIT SUITES                 │
 └─────────────────────────────────────────────────────────────┘${c.reset}
 
-${c.bold}🔍 1. BASICS & SANITY${c.reset} (${c.yellow}--suite basics${c.reset}) [7 tests]
-   ${c.dim}├──${c.reset} ${c.bold}Page Title Verification${c.reset} (asserts non-empty & not 'Untitled')
-   ${c.dim}├──${c.reset} ${c.bold}SEO Meta Tags${c.reset} (viewport width=device-width, description, og:title, charset)
-   ${c.dim}├──${c.reset} ${c.bold}Broken Images Audit${c.reset} (asserts all <img> tags render naturalWidth > 0)
-   ${c.dim}├──${c.reset} ${c.bold}Broken Navigation Links${c.reset} (crawls internal <a> links, asserts status != 404/500)
-   ${c.dim}└──${c.reset} ${c.bold}Console & JS Exceptions${c.reset} (intercepts window.onerror & console.error)
-
-${c.bold}🎨 2. FRONTEND & ACCESSIBILITY${c.reset} (${c.yellow}--suite frontend${c.reset}) [16 tests]
-   ${c.dim}├──${c.reset} ${c.bold}Responsive Viewports${c.reset} (iPhone SE 375px, iPhone 14 390px, iPad 768px, 1280px, 1920px)
-   ${c.dim}├──${c.reset} ${c.bold}Horizontal Page Overflow${c.reset} (detects scrollWidth > window.innerWidth bug)
-   ${c.dim}├──${c.reset} ${c.bold}Mobile Navigation Check${c.reset} (aria-expanded toggle & touch target)
-   ${c.dim}├──${c.reset} ${c.bold}Automated WCAG 2.1 AA Audit${c.reset} (@axe-core/playwright accessibility engine)
-   ${c.dim}└──${c.reset} ${c.bold}Navigation Timing & History${c.reset} (routing, back/forward cache, load SLA <8s)
-
-${c.bold}⚡ 3. API ENDPOINTS${c.reset} (${c.yellow}--suite api${c.reset}) [8 tests]
-   ${c.dim}├──${c.reset} ${c.bold}Endpoint Health & SLA${c.reset} (asserts 200 OK, latency < 2000ms SLA, JSON headers)
-   ${c.dim}├──${c.reset} ${c.bold}JSON Schema Validation${c.reset} (validates response payload structure)
-   ${c.dim}├──${c.reset} ${c.bold}GET Collection${c.reset} (queries collection with pagination & filters)
-   ${c.dim}├──${c.reset} ${c.bold}GET Single Resource${c.reset} (fetches single item by unique ID)
-   ${c.dim}├──${c.reset} ${c.bold}POST Create Resource${c.reset} (creates new resource with JSON payload)
-   ${c.dim}├──${c.reset} ${c.bold}PUT / PATCH Update${c.reset} (updates resource fields)
-   ${c.dim}├──${c.reset} ${c.bold}DELETE Resource${c.reset} (verifies removal status)
-   ${c.dim}└──${c.reset} ${c.bold}Error Handling 404${c.reset} (verifies 404 Not Found on invalid ID)
-
-${c.bold}🛡️ 4. DevSecOps & SECURITY POSTURE${c.reset} (${c.yellow}--suite security${c.reset}) [14 tests]
-   ${c.dim}├──${c.reset} ${c.bold}Critical Security Headers${c.reset} (CSP, HSTS, X-Content-Type-Options: nosniff, X-Frame-Options)
-   ${c.dim}├──${c.reset} ${c.bold}Server Leakage Audit${c.reset} (asserts X-Powered-By is omitted)
-   ${c.dim}├──${c.reset} ${c.bold}Cookie Security Attributes${c.reset} (enforces Secure, HttpOnly, and SameSite flags)
-   ${c.dim}├──${c.reset} ${c.bold}Sensitive File Probes${c.reset} (probes /.env, /.git/config, /package.json, /wp-config.php)
-   ${c.dim}├──${c.reset} ${c.bold}HTTPS Protocol Enforcement${c.reset} (enforces https: protocol in staging/prod)
-   ${c.dim}└──${c.reset} ${c.bold}Mixed Content Detection${c.reset} (flags insecure http:// assets on https:// page)
+  ${c.cyan}🔍 basics${c.reset}     Checks page title, SEO meta tags, broken images/links & console errors
+  ${c.cyan}🎨 frontend${c.reset}   Tests multi-viewport responsiveness, overflow bugs & WCAG accessibility
+  ${c.cyan}⚡ api${c.reset}        Runs browserless REST tests, latency SLA checks & endpoint health
+  ${c.cyan}🛡️ security${c.reset}   Audits security headers (CSP, HSTS), cookies & exposed sensitive files
 
 ${c.cyan}───────────────────────────────────────────────────────────────${c.reset}
 ${c.bold}💡 USAGE:${c.reset}
    • Run all audits:       ${c.green}npx playwright-hub <target-url>${c.reset}
-   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <name>${c.reset}
-   • Raw technical list:   ${c.cyan}npx playwright-hub list --raw${c.reset}
+   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <basics|frontend|api|security>${c.reset}
 ${c.cyan}───────────────────────────────────────────────────────────────${c.reset}
 `);
   process.exit(0);
