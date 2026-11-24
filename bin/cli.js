@@ -12,7 +12,10 @@ const { spawn, spawnSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
-// Terminal colors & styles
+// Suppress Node.js child_process shell deprecation warnings in CLI
+process.removeAllListeners('warning');
+
+// Terminal colors & styling
 const c = {
   reset: '\x1b[0m',
   bold: '\x1b[1m',
@@ -21,7 +24,6 @@ const c = {
   green: '\x1b[32m',
   yellow: '\x1b[33m',
   red: '\x1b[31m',
-  gray: '\x1b[90m',
   magenta: '\x1b[35m',
 };
 
@@ -29,7 +31,7 @@ const args = process.argv.slice(2);
 const command = args[0];
 const packageRoot = path.resolve(__dirname, '..');
 
-// Concise & Professional Help Output
+// Help & Documentation
 function printHelp() {
   console.log(`
 ${c.cyan}${c.bold}┌─────────────────────────────────────────────────────────────┐
@@ -42,6 +44,7 @@ ${c.bold}USAGE${c.reset}
   ${c.green}npx playwright-hub${c.reset} [command]
 
 ${c.bold}COMMANDS${c.reset}
+  ${c.cyan}list, ls${c.reset}           List all 45+ available pre-written audits and suites
   ${c.cyan}report${c.reset}             Open the interactive visual HTML audit report
   ${c.cyan}ui${c.reset}                 Launch the Playwright visual UI dashboard
   ${c.cyan}help, docs${c.reset}         Display this documentation guide
@@ -74,7 +77,7 @@ ${c.bold}QUICK EXAMPLES${c.reset}
   ${c.green}npx playwright-hub http://localhost:3000 --suite frontend${c.reset}
 
 ${c.cyan}───────────────────────────────────────────────────────────────
-🌐 Online Documentation & Source:
+🌐 Documentation & Source:
    https://github.com/saile-sh/Playwright-tests
 ───────────────────────────────────────────────────────────────${c.reset}
 `);
@@ -83,6 +86,65 @@ ${c.cyan}───────────────────────�
 // Subcommands
 if (!command || command === '--help' || command === '-h' || command === 'help' || command === 'docs' || command === 'info') {
   printHelp();
+  process.exit(0);
+}
+
+if (command === 'list' || command === 'ls' || command === 'list-tests') {
+  if (args.includes('--raw')) {
+    const listProc = spawn('npx', ['playwright', 'test', '--list'], {
+      cwd: packageRoot,
+      stdio: 'inherit',
+      shell: true,
+    });
+    listProc.on('close', (code) => process.exit(code || 0));
+    return;
+  }
+
+  console.log(`
+${c.cyan}${c.bold}┌─────────────────────────────────────────────────────────────┐
+│             🎭 PLAYWRIGHT-HUB: AVAILABLE TESTS              │
+│                 Total: 45 Audits in 12 Specs                │
+└─────────────────────────────────────────────────────────────┘${c.reset}
+
+${c.bold}🔍 1. BASICS & SANITY${c.reset} (${c.yellow}--suite basics${c.reset}) [7 tests]
+   ${c.dim}├──${c.reset} ${c.bold}Page Title Verification${c.reset} (asserts non-empty & not 'Untitled')
+   ${c.dim}├──${c.reset} ${c.bold}SEO Meta Tags${c.reset} (viewport width=device-width, description, og:title, charset)
+   ${c.dim}├──${c.reset} ${c.bold}Broken Images Audit${c.reset} (asserts all <img> tags render naturalWidth > 0)
+   ${c.dim}├──${c.reset} ${c.bold}Broken Navigation Links${c.reset} (crawls internal <a> links, asserts status != 404/500)
+   ${c.dim}└──${c.reset} ${c.bold}Console & JS Exceptions${c.reset} (intercepts window.onerror & console.error)
+
+${c.bold}🎨 2. FRONTEND & ACCESSIBILITY${c.reset} (${c.yellow}--suite frontend${c.reset}) [16 tests]
+   ${c.dim}├──${c.reset} ${c.bold}Responsive Viewports${c.reset} (iPhone SE 375px, iPhone 14 390px, iPad 768px, 1280px, 1920px)
+   ${c.dim}├──${c.reset} ${c.bold}Horizontal Page Overflow${c.reset} (detects scrollWidth > window.innerWidth bug)
+   ${c.dim}├──${c.reset} ${c.bold}Mobile Navigation Check${c.reset} (aria-expanded toggle & touch target)
+   ${c.dim}├──${c.reset} ${c.bold}Automated WCAG 2.1 AA Audit${c.reset} (@axe-core/playwright accessibility engine)
+   ${c.dim}└──${c.reset} ${c.bold}Navigation Timing & History${c.reset} (routing, back/forward cache, load SLA <8s)
+
+${c.bold}⚡ 3. API ENDPOINTS${c.reset} (${c.yellow}--suite api${c.reset}) [8 tests]
+   ${c.dim}├──${c.reset} ${c.bold}Endpoint Health & SLA${c.reset} (asserts 200 OK, latency < 2000ms SLA, JSON headers)
+   ${c.dim}├──${c.reset} ${c.bold}JSON Schema Validation${c.reset} (validates response payload structure)
+   ${c.dim}├──${c.reset} ${c.bold}GET Collection${c.reset} (queries collection with pagination & filters)
+   ${c.dim}├──${c.reset} ${c.bold}GET Single Resource${c.reset} (fetches single item by unique ID)
+   ${c.dim}├──${c.reset} ${c.bold}POST Create Resource${c.reset} (creates new resource with JSON payload)
+   ${c.dim}├──${c.reset} ${c.bold}PUT / PATCH Update${c.reset} (updates resource fields)
+   ${c.dim}├──${c.reset} ${c.bold}DELETE Resource${c.reset} (verifies removal status)
+   ${c.dim}└──${c.reset} ${c.bold}Error Handling 404${c.reset} (verifies 404 Not Found on invalid ID)
+
+${c.bold}🛡️ 4. DevSecOps & SECURITY POSTURE${c.reset} (${c.yellow}--suite security${c.reset}) [14 tests]
+   ${c.dim}├──${c.reset} ${c.bold}Critical Security Headers${c.reset} (CSP, HSTS, X-Content-Type-Options: nosniff, X-Frame-Options)
+   ${c.dim}├──${c.reset} ${c.bold}Server Leakage Audit${c.reset} (asserts X-Powered-By is omitted)
+   ${c.dim}├──${c.reset} ${c.bold}Cookie Security Attributes${c.reset} (enforces Secure, HttpOnly, and SameSite flags)
+   ${c.dim}├──${c.reset} ${c.bold}Sensitive File Probes${c.reset} (probes /.env, /.git/config, /package.json, /wp-config.php)
+   ${c.dim}├──${c.reset} ${c.bold}HTTPS Protocol Enforcement${c.reset} (enforces https: protocol in staging/prod)
+   ${c.dim}└──${c.reset} ${c.bold}Mixed Content Detection${c.reset} (flags insecure http:// assets on https:// page)
+
+${c.cyan}───────────────────────────────────────────────────────────────${c.reset}
+${c.bold}💡 USAGE:${c.reset}
+   • Run all audits:       ${c.green}npx playwright-hub <target-url>${c.reset}
+   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <name>${c.reset}
+   • Raw technical list:   ${c.cyan}npx playwright-hub list --raw${c.reset}
+${c.cyan}───────────────────────────────────────────────────────────────${c.reset}
+`);
   process.exit(0);
 }
 
@@ -189,7 +251,6 @@ ${c.cyan}${c.bold}┌───────────────────�
   ${c.bold}Target${c.reset}  : ${c.green}${targetUrl}${c.reset}
   ${c.bold}Suite${c.reset}   : ${c.yellow}${suite.toUpperCase()}${c.reset}${apiUrl ? `\n  ${c.bold}API${c.reset}     : ${c.cyan}${apiUrl}${c.reset}` : ''}
 ${c.cyan}─────────────────────────────────────────────────────────────${c.reset}
-${c.dim}Running automated audits...${c.reset}
 `);
 
 // Playwright configuration
@@ -230,14 +291,50 @@ switch (suite) {
     break;
 }
 
+// Terminal Loading Spinner & Effect
+console.log(`${c.yellow}⏳ Running automated audits across all categories...${c.reset}`);
+console.log(`${c.dim}   (It may take a minute or two for the tests to complete)${c.reset}\n`);
+
+const spinnerFrames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+let frameIndex = 0;
+const startTime = Date.now();
+
+const spinnerInterval = setInterval(() => {
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const frame = spinnerFrames[frameIndex];
+  frameIndex = (frameIndex + 1) % spinnerFrames.length;
+
+  // Render animated status line
+  process.stdout.write(
+    `\r  ${c.cyan}${c.bold}${frame}${c.reset}  ${c.bold}Auditing:${c.reset} Basics, Frontend, API & Security... ${c.dim}(${elapsed}s elapsed)${c.reset}   `
+  );
+}, 90);
+
+// If verbose, stream raw output; otherwise pipe to suppress raw test text
+const stdioConfig = verbose ? 'inherit' : ['inherit', 'pipe', 'pipe'];
+
 const runner = spawn('npx', playwrightArgs, {
   cwd: packageRoot,
-  stdio: 'inherit',
+  stdio: stdioConfig,
   shell: true,
-  env,
+  env: {
+    ...env,
+    NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --no-warnings`.trim(),
+  },
 });
 
+let capturedStderr = '';
+if (!verbose && runner.stderr) {
+  runner.stderr.on('data', (chunk) => {
+    capturedStderr += chunk.toString();
+  });
+}
+
 runner.on('close', (code) => {
+  // Clear spinner line
+  clearInterval(spinnerInterval);
+  process.stdout.write('\r' + ' '.repeat(85) + '\r');
+
   // Parse report.json to generate executive summary
   renderExecutiveSummary(code);
 
@@ -339,6 +436,6 @@ ${c.cyan}┌──────────────────────�
 ${c.bold}📊 Interactive HTML Report Link:${c.reset}
    ${c.cyan}${fileUrl}${c.reset}
 
-${c.dim}💡 Run '${c.reset}npx playwright-hub report${c.dim}' to launch the visual dashboard.${c.reset}
+${c.dim}💡 Run '${c.reset}${c.green}npx playwright-hub report${c.reset}${c.dim}' to launch the full visual dashboard.${c.reset}
 `);
 }

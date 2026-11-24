@@ -11,6 +11,9 @@ Store all your tests centrally in one place, publish once, and run audits agains
 Anyone on any machine can test any website or API immediately:
 
 ```bash
+# List all 45+ available pre-written audits:
+npx playwright-hub list
+
 # Audit any public website or staging environment:
 npx playwright-hub https://example.com
 
