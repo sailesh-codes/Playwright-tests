@@ -1,6 +1,61 @@
-# Universal Playwright Test Hub 🎯
+# 🎭 playwright-hub
 
-A single, centralized, turnkey test suite engineered to test **any web application or API** across your entire organization. Store your tests once, update them centrally, and test any local, staging, or production project on demand.
+> **Turnkey automated Web & API quality, accessibility (WCAG 2.1 AA), performance, and DevSecOps audit CLI powered by Playwright.**
+
+Store all your tests centrally in one place, publish once, and run audits against **any application or API** across any computer, environment, or CI/CD pipeline.
+
+---
+
+## 🚀 Instant Run via NPX (Zero Setup!)
+
+Anyone on any machine can test any website or API immediately:
+
+```bash
+# Audit any public website or staging environment:
+npx playwright-hub https://example.com
+
+# Audit a local development server:
+npx playwright-hub http://localhost:3000
+
+# Run specific audit suites:
+npx playwright-hub http://localhost:3000 --suite frontend
+npx playwright-hub https://api.example.com --suite api
+npx playwright-hub https://example.com --suite security
+
+# Launch interactive visual Playwright UI:
+npx playwright-hub http://localhost:3000 --ui
+
+# Automatically open the HTML report after tests complete:
+npx playwright-hub http://localhost:3000 --report
+```
+
+---
+
+## 📦 Install into Existing Projects
+
+In any project repository (Next.js, Vite, React, Vue, Express, etc.):
+
+```bash
+npm install --save-dev playwright-hub
+```
+
+Add audit scripts to your `package.json`:
+
+```json
+{
+  "scripts": {
+    "audit": "playwright-hub http://localhost:3000",
+    "audit:prod": "playwright-hub https://my-app.com",
+    "audit:security": "playwright-hub https://my-app.com --suite security",
+    "audit:report": "playwright-hub report"
+  }
+}
+```
+
+Then anyone on your team can simply run:
+```bash
+npm run audit
+```
 
 ---
 
@@ -130,6 +185,47 @@ Use the pre-configured GitHub Actions workflow located in `.github/workflows/pla
 ## 🌐 Sharing & Running on Any Computer (For Team, Clients, or Other Projects)
 
 You can share this repository so **anyone on any computer** can audit any website or API without modifying their existing codebase.
+
+### Option 0: Run via NPM / NPX (Zero Setup!)
+
+Because this repository contains a registered binary (`playwright-audit` in [bin/cli.js](file:///c:/THE%20ONE/Playwright-tests/bin/cli.js)), you or anyone else can use it directly via NPM or NPX in other projects.
+
+#### A. Run Directly with NPX (From Git or NPM)
+```bash
+# Run against any URL directly:
+npx github:<your-username>/playwright-tests https://example.com
+
+# Run against localhost with a specific suite:
+npx github:<your-username>/playwright-tests http://localhost:3000 --suite frontend
+```
+
+#### B. Install into Any Other Project via NPM
+In another project (e.g. your Next.js, React, Vue, or backend repository):
+```bash
+# Install as a devDependency from your Git repository:
+npm install --save-dev github:<your-username>/playwright-tests
+
+# Or if published to npm registry:
+# npm install --save-dev playwright-universal-test-hub
+```
+
+Add an audit script to that project's `package.json`:
+```json
+{
+  "scripts": {
+    "audit": "playwright-audit http://localhost:3000",
+    "audit:prod": "playwright-audit https://myapp.com",
+    "audit:security": "playwright-audit https://myapp.com --suite security"
+  }
+}
+```
+
+Then anyone working in that project can simply type:
+```bash
+npm run audit
+```
+
+---
 
 ### Option 1: Git Clone & 1-Command Run (Local Machine)
 Anyone with Git and Node.js can clone and test immediately:

@@ -1,8 +1,21 @@
 {
-  "name": "playwright-universal-test-hub",
+  "name": "playwright-hub",
   "version": "1.0.0",
-  "description": "Universal, pre-written Playwright test suite for Web & API quality audits across all projects",
+  "description": "Turnkey automated Web & API quality, accessibility, performance, and security audit CLI powered by Playwright",
   "main": "index.js",
+  "bin": {
+    "playwright-hub": "./bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "tests",
+    "playwright.config.ts",
+    "tsconfig.json",
+    ".env.example",
+    "run-audit.ps1",
+    "run-audit.sh",
+    "README.md"
+  ],
   "scripts": {
     "test": "playwright test",
     "test:ui": "playwright test --ui",
@@ -13,26 +26,31 @@
     "test:frontend": "playwright test tests/frontend",
     "test:api": "playwright test tests/api --project=api",
     "test:security": "playwright test tests/security",
-    "test:all": "playwright test",
-    "test:target": "cross-env TARGET_URL=$npm_config_url playwright test"
+    "test:all": "playwright test"
   },
   "keywords": [
     "playwright",
+    "playwright-hub",
     "testing",
     "automation",
     "qa",
     "accessibility",
+    "axe",
+    "wcag",
     "security-audit",
     "api-testing",
-    "frontend-testing"
+    "frontend-testing",
+    "cli"
   ],
   "author": "",
   "license": "MIT",
-  "devDependencies": {
+  "dependencies": {
     "@axe-core/playwright": "^4.10.1",
     "@playwright/test": "^1.50.1",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
     "@types/node": "^22.13.4",
-    "dotenv": "^16.4.7",
     "typescript": "^5.7.3"
   }
 }
