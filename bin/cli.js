@@ -54,11 +54,12 @@ ${c.bold}AUDIT SUITES${c.reset}
   ${c.yellow}frontend${c.reset}           Responsive layout (375px-1920px), no overflow, WCAG 2.1 AA
   ${c.yellow}api${c.reset}                REST endpoint health, SLA latency (<2s), schema, CRUD
   ${c.yellow}security${c.reset}           CSP/HSTS headers, cookie flags, sensitive file leaks
+  ${c.yellow}forms${c.reset}              Form validations (empty submission, email formats, accessible labels)
 
 ${c.bold}FILTERING OPTIONS${c.reset}
   ${c.cyan}--test, -t <name>${c.reset}   Run only tests matching this title/name ${c.dim}(e.g. -t "cookies")${c.reset}
   ${c.cyan}--file, -f <name>${c.reset}   Run only tests in this spec file ${c.dim}(e.g. -f "responsive")${c.reset}
-  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security ${c.dim}(default: all)${c.reset}
+  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms ${c.dim}(default: all)${c.reset}
 
 ${c.bold}OTHER OPTIONS${c.reset}
   ${c.cyan}--api-url <url>${c.reset}      Dedicated API endpoint ${c.dim}(defaults to target URL)${c.reset}
@@ -123,10 +124,13 @@ ${c.cyan}${c.bold}┌───────────────────�
   ${c.cyan}🛡️ security${c.reset}   Audits security headers (CSP, HSTS), cookies & exposed sensitive files
      ${c.dim}Individual tests: ${c.reset}"headers", "cookies", "exposed files", "https", "mixed content"
 
+  ${c.cyan}📝 forms${c.reset}      Validates required fields, email formatting, accessible labels & submit states
+     ${c.dim}Individual tests: ${c.reset}"required fields", "email format", "accessibility labels", "submit buttons"
+
 ${c.cyan}───────────────────────────────────────────────────────────────${c.reset}
 ${c.bold}💡 USAGE:${c.reset}
    • Run all audits:       ${c.green}npx playwright-hub <target-url>${c.reset}
-   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <name>${c.reset}
+   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <basics|frontend|api|security|forms>${c.reset}
    • Run test by name:     ${c.green}npx playwright-hub <target-url> --test "<name>"${c.reset}
    • Run test by file:     ${c.green}npx playwright-hub <target-url> --file "<filename>"${c.reset}
    • Raw technical list:   ${c.cyan}npx playwright-hub list --raw${c.reset}
@@ -290,6 +294,9 @@ switch (suite) {
   case 'security':
     playwrightArgs.push('tests/security');
     break;
+  case 'forms':
+    playwrightArgs.push('tests/forms');
+    break;
   case 'all':
   default:
     break;
@@ -370,6 +377,7 @@ function renderExecutiveSummary(exitCode) {
     frontend: { title: '🎨 Frontend & WCAG', passed: 0, failed: 0 },
     api: { title: '⚡ API Endpoints', passed: 0, failed: 0 },
     security: { title: '🛡️ Security Posture', passed: 0, failed: 0 },
+    forms: { title: '📝 Form Validation', passed: 0, failed: 0 },
   };
 
   if (fs.existsSync(reportJsonPath)) {
@@ -385,6 +393,7 @@ function renderExecutiveSummary(exitCode) {
           if (file.includes('frontend')) catKey = 'frontend';
           else if (file.includes('api')) catKey = 'api';
           else if (file.includes('security')) catKey = 'security';
+          else if (file.includes('forms')) catKey = 'forms';
 
           countSpecs(suiteItem, categories[catKey]);
         }

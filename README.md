@@ -22,6 +22,7 @@ npx playwright-hub http://localhost:3000
 
 # Run specific audit suites:
 npx playwright-hub http://localhost:3000 --suite frontend
+npx playwright-hub http://localhost:3000 --suite forms
 npx playwright-hub https://api.example.com --suite api
 npx playwright-hub https://example.com --suite security
 

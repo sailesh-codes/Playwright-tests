@@ -26,6 +26,7 @@
     "test:frontend": "playwright test tests/frontend",
     "test:api": "playwright test tests/api --project=api",
     "test:security": "playwright test tests/security",
+    "test:forms": "playwright test tests/forms",
     "test:all": "playwright test"
   },
   "keywords": [
