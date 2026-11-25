@@ -44,7 +44,7 @@ ${c.bold}USAGE${c.reset}
   ${c.green}npx playwright-hub${c.reset} [command]
 
 ${c.bold}COMMANDS${c.reset}
-  ${c.cyan}list, ls${c.reset}           List all 45+ available pre-written audits and suites
+  ${c.cyan}list, ls${c.reset}           List all available audit suites and individual test names
   ${c.cyan}report${c.reset}             Open the interactive visual HTML audit report
   ${c.cyan}ui${c.reset}                 Launch the Playwright visual UI dashboard
   ${c.cyan}help, docs${c.reset}         Display this documentation guide
@@ -55,8 +55,12 @@ ${c.bold}AUDIT SUITES${c.reset}
   ${c.yellow}api${c.reset}                REST endpoint health, SLA latency (<2s), schema, CRUD
   ${c.yellow}security${c.reset}           CSP/HSTS headers, cookie flags, sensitive file leaks
 
-${c.bold}OPTIONS${c.reset}
-  ${c.cyan}--suite, -s <name>${c.reset}   all | basics | frontend | api | security ${c.dim}(default: all)${c.reset}
+${c.bold}FILTERING OPTIONS${c.reset}
+  ${c.cyan}--test, -t <name>${c.reset}   Run only tests matching this title/name ${c.dim}(e.g. -t "cookies")${c.reset}
+  ${c.cyan}--file, -f <name>${c.reset}   Run only tests in this spec file ${c.dim}(e.g. -f "responsive")${c.reset}
+  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security ${c.dim}(default: all)${c.reset}
+
+${c.bold}OTHER OPTIONS${c.reset}
   ${c.cyan}--api-url <url>${c.reset}      Dedicated API endpoint ${c.dim}(defaults to target URL)${c.reset}
   ${c.cyan}--token <jwt>${c.reset}        Bearer auth token for protected API routes
   ${c.cyan}--strict-security${c.reset}    Fail test strictly if CSP or HSTS headers are missing
@@ -67,14 +71,16 @@ ${c.bold}OPTIONS${c.reset}
   ${c.cyan}--verbose${c.reset}            Display detailed step-by-step test execution
 
 ${c.bold}QUICK EXAMPLES${c.reset}
-  ${c.dim}# Audit any website:${c.reset}
+  ${c.dim}# Audit entire website:${c.reset}
   ${c.green}npx playwright-hub https://example.com${c.reset}
 
-  ${c.dim}# Audit local server on port 3000:${c.reset}
-  ${c.green}npx playwright-hub http://localhost:3000${c.reset}
+  ${c.dim}# Run a single separate test by name:${c.reset}
+  ${c.green}npx playwright-hub https://example.com --test "cookies"${c.reset}
+  ${c.green}npx playwright-hub https://example.com --test "broken links"${c.reset}
+  ${c.green}npx playwright-hub https://example.com --test "accessibility"${c.reset}
 
-  ${c.dim}# Run only frontend & accessibility audits:${c.reset}
-  ${c.green}npx playwright-hub http://localhost:3000 --suite frontend${c.reset}
+  ${c.dim}# Run a single test file:${c.reset}
+  ${c.green}npx playwright-hub https://example.com --file "responsive"${c.reset}
 
 ${c.cyan}───────────────────────────────────────────────────────────────
 🌐 Documentation & Source:
@@ -106,14 +112,24 @@ ${c.cyan}${c.bold}┌───────────────────�
 └─────────────────────────────────────────────────────────────┘${c.reset}
 
   ${c.cyan}🔍 basics${c.reset}     Checks page title, SEO meta tags, broken images/links & console errors
+     ${c.dim}Individual tests: ${c.reset}"title", "viewport", "broken links", "broken images", "console errors"
+
   ${c.cyan}🎨 frontend${c.reset}   Tests multi-viewport responsiveness, overflow bugs & WCAG accessibility
+     ${c.dim}Individual tests: ${c.reset}"responsive", "overflow", "mobile navigation", "accessibility", "navigation"
+
   ${c.cyan}⚡ api${c.reset}        Runs browserless REST tests, latency SLA checks & endpoint health
+     ${c.dim}Individual tests: ${c.reset}"health", "json structure", "CRUD", "error handling", "404"
+
   ${c.cyan}🛡️ security${c.reset}   Audits security headers (CSP, HSTS), cookies & exposed sensitive files
+     ${c.dim}Individual tests: ${c.reset}"headers", "cookies", "exposed files", "https", "mixed content"
 
 ${c.cyan}───────────────────────────────────────────────────────────────${c.reset}
 ${c.bold}💡 USAGE:${c.reset}
    • Run all audits:       ${c.green}npx playwright-hub <target-url>${c.reset}
-   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <basics|frontend|api|security>${c.reset}
+   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <name>${c.reset}
+   • Run test by name:     ${c.green}npx playwright-hub <target-url> --test "<name>"${c.reset}
+   • Run test by file:     ${c.green}npx playwright-hub <target-url> --file "<filename>"${c.reset}
+   • Raw technical list:   ${c.cyan}npx playwright-hub list --raw${c.reset}
 ${c.cyan}───────────────────────────────────────────────────────────────${c.reset}
 `);
   process.exit(0);
@@ -144,6 +160,8 @@ if (command === 'install-browsers') {
 // Parse CLI flags
 let targetUrl = '';
 let suite = 'all';
+let testFilter = '';
+let fileFilter = '';
 let apiUrl = '';
 let token = '';
 let strictSecurity = false;
@@ -155,7 +173,17 @@ let verbose = false;
 
 for (let i = 0; i < args.length; i++) {
   const arg = args[i];
-  if ((arg === '--suite' || arg === '-s') && args[i + 1]) {
+  if ((arg === '--test' || arg === '--name' || arg === '-t' || arg === '-g' || arg === '--grep') && args[i + 1]) {
+    testFilter = args[++i];
+  } else if (arg.startsWith('--test=')) {
+    testFilter = arg.split('=')[1];
+  } else if (arg.startsWith('--grep=')) {
+    testFilter = arg.split('=')[1];
+  } else if ((arg === '--file' || arg === '-f') && args[i + 1]) {
+    fileFilter = args[++i];
+  } else if (arg.startsWith('--file=')) {
+    fileFilter = arg.split('=')[1];
+  } else if ((arg === '--suite' || arg === '-s') && args[i + 1]) {
     suite = args[++i].toLowerCase();
   } else if (arg.startsWith('--suite=')) {
     suite = arg.split('=')[1].toLowerCase();
@@ -224,7 +252,7 @@ ${c.cyan}${c.bold}┌───────────────────�
 │                     🎭 PLAYWRIGHT-HUB                       │
 └─────────────────────────────────────────────────────────────┘${c.reset}
   ${c.bold}Target${c.reset}  : ${c.green}${targetUrl}${c.reset}
-  ${c.bold}Suite${c.reset}   : ${c.yellow}${suite.toUpperCase()}${c.reset}${apiUrl ? `\n  ${c.bold}API${c.reset}     : ${c.cyan}${apiUrl}${c.reset}` : ''}
+  ${c.bold}Suite${c.reset}   : ${c.yellow}${suite.toUpperCase()}${c.reset}${testFilter ? `\n  ${c.bold}Test Filter${c.reset} : ${c.magenta}"${testFilter}"${c.reset}` : ''}${fileFilter ? `\n  ${c.bold}File Filter${c.reset} : ${c.magenta}"${fileFilter}"${c.reset}` : ''}${apiUrl ? `\n  ${c.bold}API${c.reset}     : ${c.cyan}${apiUrl}${c.reset}` : ''}
 ${c.cyan}─────────────────────────────────────────────────────────────${c.reset}
 `);
 
@@ -248,6 +276,7 @@ if (ui) {
   playwrightArgs.push('--headed');
 }
 
+// Suite filtering
 switch (suite) {
   case 'basics':
     playwrightArgs.push('tests/basics');
@@ -266,8 +295,19 @@ switch (suite) {
     break;
 }
 
+// File filtering
+if (fileFilter) {
+  playwrightArgs.push(fileFilter);
+}
+
+// Specific test name filtering via grep
+if (testFilter) {
+  playwrightArgs.push('-g', testFilter);
+}
+
 // Terminal Loading Spinner & Effect
-console.log(`${c.yellow}⏳ Running automated audits across all categories...${c.reset}`);
+const auditTargetLabel = testFilter ? `"${testFilter}"` : (fileFilter ? `"${fileFilter}"` : 'Basics, Frontend, API & Security');
+console.log(`${c.yellow}⏳ Running automated audits...${c.reset}`);
 console.log(`${c.dim}   (It may take a minute or two for the tests to complete)${c.reset}\n`);
 
 const spinnerFrames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
@@ -279,13 +319,11 @@ const spinnerInterval = setInterval(() => {
   const frame = spinnerFrames[frameIndex];
   frameIndex = (frameIndex + 1) % spinnerFrames.length;
 
-  // Render animated status line
   process.stdout.write(
-    `\r  ${c.cyan}${c.bold}${frame}${c.reset}  ${c.bold}Auditing:${c.reset} Basics, Frontend, API & Security... ${c.dim}(${elapsed}s elapsed)${c.reset}   `
+    `\r  ${c.cyan}${c.bold}${frame}${c.reset}  ${c.bold}Auditing:${c.reset} ${auditTargetLabel}... ${c.dim}(${elapsed}s elapsed)${c.reset}   `
   );
 }, 90);
 
-// If verbose, stream raw output; otherwise pipe to suppress raw test text
 const stdioConfig = verbose ? 'inherit' : ['inherit', 'pipe', 'pipe'];
 
 const runner = spawn('npx', playwrightArgs, {
@@ -306,11 +344,9 @@ if (!verbose && runner.stderr) {
 }
 
 runner.on('close', (code) => {
-  // Clear spinner line
   clearInterval(spinnerInterval);
   process.stdout.write('\r' + ' '.repeat(85) + '\r');
 
-  // Parse report.json to generate executive summary
   renderExecutiveSummary(code);
 
   if (autoReport) {
@@ -354,7 +390,7 @@ function renderExecutiveSummary(exitCode) {
         }
       }
     } catch {
-      // Fallback if parsing json fails
+      // Fallback
     }
   }
 
