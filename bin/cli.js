@@ -11,6 +11,7 @@
 const { spawn, spawnSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const readline = require('readline');
 
 // Suppress Node.js child_process shell deprecation warnings in CLI
 process.removeAllListeners('warning');
@@ -313,7 +314,19 @@ if (testFilter) {
 }
 
 // Terminal Loading Spinner & Effect
-const auditTargetLabel = testFilter ? `"${testFilter}"` : (fileFilter ? `"${fileFilter}"` : 'Basics, Frontend, API & Security');
+const suiteLabels = {
+  all: 'Basics, Frontend, API & Security',
+  basics: 'Basics & SEO',
+  frontend: 'Frontend & WCAG',
+  api: 'API Endpoints',
+  security: 'Security Posture',
+  forms: 'Forms & Validation',
+};
+
+const auditTargetLabel = testFilter
+  ? `"${testFilter}"`
+  : (fileFilter ? `"${fileFilter}"` : (suiteLabels[suite] || suite.toUpperCase()));
+
 console.log(`${c.yellow}⏳ Running automated audits...${c.reset}`);
 console.log(`${c.dim}   (It may take a minute or two for the tests to complete)${c.reset}\n`);
 
@@ -326,10 +339,14 @@ const spinnerInterval = setInterval(() => {
   const frame = spinnerFrames[frameIndex];
   frameIndex = (frameIndex + 1) % spinnerFrames.length;
 
-  process.stdout.write(
-    `\r  ${c.cyan}${c.bold}${frame}${c.reset}  ${c.bold}Auditing:${c.reset} ${auditTargetLabel}... ${c.dim}(${elapsed}s elapsed)${c.reset}   `
-  );
-}, 90);
+  if (process.stdout.isTTY) {
+    readline.cursorTo(process.stdout, 0);
+    readline.clearLine(process.stdout, 0);
+    process.stdout.write(
+      `  ${c.cyan}${c.bold}${frame}${c.reset}  ${c.bold}Auditing:${c.reset} ${auditTargetLabel}... ${c.dim}(${elapsed}s elapsed)${c.reset}`
+    );
+  }
+}, 120);
 
 const stdioConfig = verbose ? 'inherit' : ['inherit', 'pipe', 'pipe'];
 
@@ -352,7 +369,10 @@ if (!verbose && runner.stderr) {
 
 runner.on('close', (code) => {
   clearInterval(spinnerInterval);
-  process.stdout.write('\r' + ' '.repeat(85) + '\r');
+  if (process.stdout.isTTY) {
+    readline.cursorTo(process.stdout, 0);
+    readline.clearLine(process.stdout, 0);
+  }
 
   renderExecutiveSummary(code);
 
@@ -373,11 +393,11 @@ function renderExecutiveSummary(exitCode) {
 
   let stats = { expected: 0, unexpected: 0, duration: 0 };
   const categories = {
-    basics: { title: '🔍 Basics & SEO', passed: 0, failed: 0 },
-    frontend: { title: '🎨 Frontend & WCAG', passed: 0, failed: 0 },
-    api: { title: '⚡ API Endpoints', passed: 0, failed: 0 },
-    security: { title: '🛡️ Security Posture', passed: 0, failed: 0 },
-    forms: { title: '📝 Form Validation', passed: 0, failed: 0 },
+    basics: { title: '🔍 Basics & SEO', passed: 0, failed: 0, skipped: 0 },
+    frontend: { title: '🎨 Frontend & WCAG', passed: 0, failed: 0, skipped: 0 },
+    api: { title: '⚡ API Endpoints', passed: 0, failed: 0, skipped: 0 },
+    security: { title: '🛡️ Security Posture', passed: 0, failed: 0, skipped: 0 },
+    forms: { title: '📝 Form Validation', passed: 0, failed: 0, skipped: 0 },
   };
 
   if (fs.existsSync(reportJsonPath)) {
@@ -406,7 +426,10 @@ function renderExecutiveSummary(exitCode) {
   function countSpecs(suiteObj, cat) {
     if (suiteObj.specs) {
       for (const spec of suiteObj.specs) {
-        if (spec.ok) {
+        const isSkipped = spec.tests && spec.tests.some(t => t.status === 'skipped');
+        if (isSkipped) {
+          cat.skipped++;
+        } else if (spec.ok) {
           cat.passed++;
         } else {
           cat.failed++;
@@ -431,17 +454,24 @@ ${c.cyan}┌──────────────────────�
 ├───────────────────────┼──────────┼──────────────┼───────────┤${c.reset}`);
 
   for (const [key, cat] of Object.entries(categories)) {
-    const total = cat.passed + cat.failed;
+    const total = cat.passed + cat.failed + cat.skipped;
     if (total === 0 && suite !== 'all' && suite !== key) continue;
 
-    const statusBadge = cat.failed > 0
-      ? `${c.red}${c.bold}FAILED${c.reset}  `
-      : `${c.green}${c.bold}PASSED${c.reset}  `;
-    const passedStr = `${cat.passed} / ${total}`.padEnd(12);
-    const findingsStr = cat.failed > 0
-      ? `${c.red}${cat.failed} issues${c.reset} `
-      : `${c.green}0 issues${c.reset} `;
+    let statusBadge;
+    let findingsStr;
 
+    if (cat.failed > 0) {
+      statusBadge = `${c.red}${c.bold}FAILED${c.reset}  `;
+      findingsStr = `${c.red}${cat.failed} issues${c.reset} `;
+    } else if (cat.passed === 0 && cat.skipped > 0) {
+      statusBadge = `${c.yellow}${c.bold}SKIPPED${c.reset} `;
+      findingsStr = `${c.dim}No forms found${c.reset} `;
+    } else {
+      statusBadge = `${c.green}${c.bold}PASSED${c.reset}  `;
+      findingsStr = `${c.green}0 issues${c.reset} `;
+    }
+
+    const passedStr = `${cat.passed} / ${cat.passed + cat.failed}`.padEnd(12);
     console.log(`│ ${cat.title.padEnd(21)} │  ${statusBadge} │ ${passedStr} │ ${findingsStr.padEnd(17)} │`);
   }
 
