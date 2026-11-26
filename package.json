@@ -30,6 +30,11 @@
     "test:seo": "playwright test tests/seo",
     "test:assets": "playwright test tests/assets",
     "test:preferences": "playwright test tests/preferences",
+    "test:auth": "playwright test tests/auth",
+    "test:pwa": "playwright test tests/pwa",
+    "test:i18n": "playwright test tests/i18n",
+    "test:ecommerce": "playwright test tests/ecommerce",
+    "test:visual": "playwright test tests/visual",
     "test:all": "playwright test"
   },
   "keywords": [

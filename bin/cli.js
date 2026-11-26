@@ -59,11 +59,16 @@ ${c.bold}AUDIT SUITES${c.reset}
   ${c.yellow}seo${c.reset}                Headings hierarchy (<h1>), canonical, OpenGraph/Twitter, sitemap
   ${c.yellow}assets${c.reset}             Image payloads, modern formats (WebP/AVIF), alt tags & web fonts
   ${c.yellow}preferences${c.reset}        prefers-reduced-motion, dark/light color schemes & print media
+  ${c.yellow}auth${c.reset}               Route protection, login form security, credential masking
+  ${c.yellow}pwa${c.reset}                Manifest, service worker, mobile framing & offline fallback
+  ${c.yellow}i18n${c.reset}               BCP 47 lang, hreflang alternates, RTL layout, raw keys
+  ${c.yellow}ecommerce${c.reset}          Storefront detection, cart accessibility, HTTPS checkout
+  ${c.yellow}visual${c.reset}             Multi-viewport visual baseline regression & pixel stability
 
 ${c.bold}FILTERING OPTIONS${c.reset}
   ${c.cyan}--test, -t <name>${c.reset}   Run only tests matching this title/name ${c.dim}(e.g. -t "cookies")${c.reset}
   ${c.cyan}--file, -f <name>${c.reset}   Run only tests in this spec file ${c.dim}(e.g. -f "responsive")${c.reset}
-  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets | preferences ${c.dim}(default: all)${c.reset}
+  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets | preferences | auth | pwa | i18n | ecommerce | visual ${c.dim}(default: all)${c.reset}
 
 ${c.bold}OTHER OPTIONS${c.reset}
   ${c.cyan}--api-url <url>${c.reset}      Dedicated API endpoint ${c.dim}(defaults to target URL)${c.reset}
@@ -140,10 +145,25 @@ ${c.cyan}${c.bold}┌───────────────────�
   ${c.cyan}🌓 preferences${c.reset} Audits reduced motion, dark/light color schemes, contrast & print media
      ${c.dim}Individual tests: ${c.reset}"reduced motion", "color scheme", "contrast", "print media", "forced colors"
 
+  ${c.cyan}🔒 auth${c.reset}        Audits route access gating (401/403/redirect), login forms & query leaks
+     ${c.dim}Individual tests: ${c.reset}"route protection", "form elements", "session token security"
+
+  ${c.cyan}📱 pwa${c.reset}         Audits manifest JSON, mobile framing tags, service workers & offline mode
+     ${c.dim}Individual tests: ${c.reset}"manifest", "mobile web app", "service worker", "offline simulation"
+
+  ${c.cyan}🌍 i18n${c.reset}        Audits BCP 47 lang tags, hreflang alternates, RTL layout & raw leak keys
+     ${c.dim}Individual tests: ${c.reset}"language declaration", "hreflang", "RTL layout", "untranslated placeholders"
+
+  ${c.cyan}🛒 ecommerce${c.reset}   Audits storefront signals, cart button accessibility, pricing & HTTPS checkout
+     ${c.dim}Individual tests: ${c.reset}"storefront detection", "cart interaction", "pricing display", "checkout security"
+
+  ${c.cyan}📸 visual${c.reset}      Audits multi-viewport screenshots (desktop, tablet, mobile) & layout masks
+     ${c.dim}Individual tests: ${c.reset}"desktop layout", "tablet layout", "mobile layout", "component visual stability"
+
 ${c.cyan}───────────────────────────────────────────────────────────────${c.reset}
 ${c.bold}💡 USAGE:${c.reset}
    • Run all audits:       ${c.green}npx playwright-hub <target-url>${c.reset}
-   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <basics|frontend|api|security|forms|seo|assets|preferences>${c.reset}
+   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <basics|frontend|api|security|forms|seo|assets|preferences|auth|pwa|i18n|ecommerce|visual>${c.reset}
    • Run test by name:     ${c.green}npx playwright-hub <target-url> --test "<name>"${c.reset}
    • Run test by file:     ${c.green}npx playwright-hub <target-url> --file "<filename>"${c.reset}
    • Raw technical list:   ${c.cyan}npx playwright-hub list --raw${c.reset}
@@ -319,6 +339,21 @@ switch (suite) {
   case 'preferences':
     playwrightArgs.push('tests/preferences');
     break;
+  case 'auth':
+    playwrightArgs.push('tests/auth');
+    break;
+  case 'pwa':
+    playwrightArgs.push('tests/pwa');
+    break;
+  case 'i18n':
+    playwrightArgs.push('tests/i18n');
+    break;
+  case 'ecommerce':
+    playwrightArgs.push('tests/ecommerce');
+    break;
+  case 'visual':
+    playwrightArgs.push('tests/visual');
+    break;
   case 'all':
   default:
     break;
@@ -345,6 +380,11 @@ const suiteLabels = {
   seo: 'SEO & Social Graph',
   assets: 'Media & Asset Health',
   preferences: 'User Preferences & Media',
+  auth: 'Auth & Route Protection',
+  pwa: 'PWA & Offline Resilience',
+  i18n: 'i18n & Localization',
+  ecommerce: 'E-Commerce Core Funnel',
+  visual: 'Visual Regression & Layout',
 };
 
 const auditTargetLabel = testFilter
@@ -425,6 +465,11 @@ function renderExecutiveSummary(exitCode) {
     seo: { title: '🌐 SEO & Social Graph', passed: 0, failed: 0, skipped: 0 },
     assets: { title: '🖼️ Media & Asset Health', passed: 0, failed: 0, skipped: 0 },
     preferences: { title: '🌓 User Preferences & Media', passed: 0, failed: 0, skipped: 0 },
+    auth: { title: '🔒 Auth & Route Protection', passed: 0, failed: 0, skipped: 0 },
+    pwa: { title: '📱 PWA & Offline Resilience', passed: 0, failed: 0, skipped: 0 },
+    i18n: { title: '🌍 i18n & Localization', passed: 0, failed: 0, skipped: 0 },
+    ecommerce: { title: '🛒 E-Commerce Funnel', passed: 0, failed: 0, skipped: 0 },
+    visual: { title: '📸 Visual Regression', passed: 0, failed: 0, skipped: 0 },
   };
 
   if (fs.existsSync(reportJsonPath)) {
@@ -444,8 +489,15 @@ function renderExecutiveSummary(exitCode) {
           else if (file.includes('seo')) catKey = 'seo';
           else if (file.includes('assets')) catKey = 'assets';
           else if (file.includes('preferences')) catKey = 'preferences';
+          else if (file.includes('auth')) catKey = 'auth';
+          else if (file.includes('pwa')) catKey = 'pwa';
+          else if (file.includes('i18n')) catKey = 'i18n';
+          else if (file.includes('ecommerce')) catKey = 'ecommerce';
+          else if (file.includes('visual')) catKey = 'visual';
 
-          countSpecs(suiteItem, categories[catKey]);
+          if (categories[catKey]) {
+            countSpecs(suiteItem, categories[catKey]);
+          }
         }
       }
     } catch {
