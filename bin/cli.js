@@ -116,58 +116,50 @@ if (command === 'list' || command === 'ls' || command === 'list-tests') {
     return;
   }
 
+  const suites = [
+    { id: 'basics', cat: 'Basics & Health', focus: 'Title, meta tags, 404 links & console', keys: 'title, links, img' },
+    { id: 'frontend', cat: 'Frontend & WCAG', focus: 'Responsive reflow & WCAG 2.1 AA a11y', keys: '320px-1920px, axe' },
+    { id: 'api', cat: 'API Endpoints', focus: 'REST health, <2s latency SLA & CRUD', keys: 'latency, CRUD, 404' },
+    { id: 'security', cat: 'Security Posture', focus: 'CSP, HSTS headers, cookies & file leaks', keys: 'headers, https' },
+    { id: 'forms', cat: 'Form Validation', focus: 'Required fields, email syntax & labels', keys: 'inputs, a11y, btn' },
+    { id: 'seo', cat: 'SEO & Social', focus: '<h1> hierarchy, canonical & OG cards', keys: 'tags, sitemap, bot' },
+    { id: 'assets', cat: 'Media & Assets', focus: 'WebP/AVIF adoption, size budget & fonts', keys: 'formats, alt, CLS' },
+    { id: 'preferences', cat: 'User Preferences', focus: 'Dark/light mode, reduced motion, print', keys: 'themes, contrast' },
+    { id: 'auth', cat: 'Auth & Security', focus: 'Route gating (401/403) & token leaks', keys: 'gating, forms, token' },
+    { id: 'pwa', cat: 'PWA & Offline', focus: 'Manifest JSON, service worker & cache', keys: 'manifest, offline' },
+    { id: 'i18n', cat: 'i18n & Locale', focus: 'BCP 47 tags, hreflang alternates & RTL', keys: 'locale, alternates' },
+    { id: 'ecommerce', cat: 'E-Commerce Funnel', focus: 'Storefront signals, cart & HTTPS pay', keys: 'prices, cart, pay' },
+    { id: 'visual', cat: 'Visual Regression', focus: 'Multi-viewport screenshots & masks', keys: 'desktop, mobile' },
+  ];
+
+  const w = { id: 15, cat: 19, focus: 40, keys: 20 };
+  const totalInner = w.id + 2 + w.cat + 2 + w.focus + 2 + w.keys + 2 + 3;
+  const title = '🎭 PLAYWRIGHT-HUB: AUDIT SUITES CATALOG';
+  const visualTitleLen = 40;
+  const leftPad = Math.floor((totalInner - visualTitleLen) / 2);
+  const rightPad = totalInner - visualTitleLen - leftPad;
+
   console.log(`
-${c.cyan}${c.bold}┌─────────────────────────────────────────────────────────────┐
-│             🎭 PLAYWRIGHT-HUB: AUDIT SUITES                 │
-└─────────────────────────────────────────────────────────────┘${c.reset}
+${c.cyan}┌${'─'.repeat(totalInner)}┐
+│${' '.repeat(leftPad)}${c.bold}${title}${c.reset}${c.cyan}${' '.repeat(rightPad)}│
+├${'─'.repeat(w.id + 2)}┬${'─'.repeat(w.cat + 2)}┬${'─'.repeat(w.focus + 2)}┬${'─'.repeat(w.keys + 2)}┤
+│ ${c.bold}${'Suite (--suite)'.padEnd(w.id)}${c.reset}${c.cyan} │ ${c.bold}${'Category'.padEnd(w.cat)}${c.reset}${c.cyan} │ ${c.bold}${'Scope & Focus'.padEnd(w.focus)}${c.reset}${c.cyan} │ ${c.bold}${'Verification Keys'.padEnd(w.keys)}${c.reset}${c.cyan} │
+├${'─'.repeat(w.id + 2)}┼${'─'.repeat(w.cat + 2)}┼${'─'.repeat(w.focus + 2)}┼${'─'.repeat(w.keys + 2)}┤${c.reset}`);
 
-  ${c.cyan}🔍 basics${c.reset}     Checks page title, SEO meta tags, broken images/links & console errors
-     ${c.dim}Individual tests: ${c.reset}"title", "viewport", "broken links", "broken images", "console errors"
+  suites.forEach((s) => {
+    console.log(
+      `${c.cyan}│ ${c.yellow}${s.id.padEnd(w.id)}${c.cyan} │ ${c.reset}${s.cat.padEnd(w.cat)}${c.cyan} │ ${c.reset}${s.focus.padEnd(w.focus)}${c.cyan} │ ${c.dim}${s.keys.padEnd(w.keys)}${c.reset}${c.cyan} │${c.reset}`
+    );
+  });
 
-  ${c.cyan}🎨 frontend${c.reset}   Tests multi-viewport responsiveness, overflow bugs & WCAG accessibility
-     ${c.dim}Individual tests: ${c.reset}"responsive", "overflow", "mobile navigation", "accessibility", "navigation"
+  console.log(`${c.cyan}└${'─'.repeat(w.id + 2)}┴${'─'.repeat(w.cat + 2)}┴${'─'.repeat(w.focus + 2)}┴${'─'.repeat(w.keys + 2)}┘${c.reset}
 
-  ${c.cyan}⚡ api${c.reset}        Runs browserless REST tests, latency SLA checks & endpoint health
-     ${c.dim}Individual tests: ${c.reset}"health", "json structure", "CRUD", "error handling", "404"
-
-  ${c.cyan}🛡️ security${c.reset}   Audits security headers (CSP, HSTS), cookies & exposed sensitive files
-     ${c.dim}Individual tests: ${c.reset}"headers", "cookies", "exposed files", "https", "mixed content"
-
-  ${c.cyan}📝 forms${c.reset}      Validates required fields, email formatting, accessible labels & submit states
-     ${c.dim}Individual tests: ${c.reset}"required fields", "email format", "accessibility labels", "submit buttons"
-
-  ${c.cyan}🌐 seo${c.reset}        Audits heading hierarchy (one <h1>), canonical URLs, social cards & crawlers
-     ${c.dim}Individual tests: ${c.reset}"heading", "language", "canonical", "social graph", "favicon", "structured data", "robots", "sitemap"
-
-  ${c.cyan}🖼️ assets${c.reset}     Audits image payload budgets, modern formats (WebP/AVIF), alt tags & web fonts
-     ${c.dim}Individual tests: ${c.reset}"alt attribute", "file size budget", "modern formats", "layout shift", "web fonts", "natural render"
-
-  ${c.cyan}🌓 preferences${c.reset} Audits reduced motion, dark/light color schemes, contrast & print media
-     ${c.dim}Individual tests: ${c.reset}"reduced motion", "color scheme", "contrast", "print media", "forced colors"
-
-  ${c.cyan}🔒 auth${c.reset}        Audits route access gating (401/403/redirect), login forms & query leaks
-     ${c.dim}Individual tests: ${c.reset}"route protection", "form elements", "session token security"
-
-  ${c.cyan}📱 pwa${c.reset}         Audits manifest JSON, mobile framing tags, service workers & offline mode
-     ${c.dim}Individual tests: ${c.reset}"manifest", "mobile web app", "service worker", "offline simulation"
-
-  ${c.cyan}🌍 i18n${c.reset}        Audits BCP 47 lang tags, hreflang alternates, RTL layout & raw leak keys
-     ${c.dim}Individual tests: ${c.reset}"language declaration", "hreflang", "RTL layout", "untranslated placeholders"
-
-  ${c.cyan}🛒 ecommerce${c.reset}   Audits storefront signals, cart button accessibility, pricing & HTTPS checkout
-     ${c.dim}Individual tests: ${c.reset}"storefront detection", "cart interaction", "pricing display", "checkout security"
-
-  ${c.cyan}📸 visual${c.reset}      Audits multi-viewport screenshots (desktop, tablet, mobile) & layout masks
-     ${c.dim}Individual tests: ${c.reset}"desktop layout", "tablet layout", "mobile layout", "component visual stability"
-
-${c.cyan}───────────────────────────────────────────────────────────────${c.reset}
-${c.bold}💡 USAGE:${c.reset}
-   • Run all audits:       ${c.green}npx playwright-hub <target-url>${c.reset}
-   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <basics|frontend|api|security|forms|seo|assets|preferences|auth|pwa|i18n|ecommerce|visual>${c.reset}
-   • Run test by name:     ${c.green}npx playwright-hub <target-url> --test "<name>"${c.reset}
-   • Run test by file:     ${c.green}npx playwright-hub <target-url> --file "<filename>"${c.reset}
-   • Raw technical list:   ${c.cyan}npx playwright-hub list --raw${c.reset}
-${c.cyan}───────────────────────────────────────────────────────────────${c.reset}
+${c.bold}💡 QUICK AUDIT EXAMPLES:${c.reset}
+   • Run entire audit:      ${c.green}npx playwright-hub <target-url>${c.reset}
+   • Run single suite:      ${c.green}npx playwright-hub <target-url> --suite <name>${c.reset}
+   • Run test by name:      ${c.green}npx playwright-hub <target-url> --test "<key>"${c.reset}
+   • Run test by file:      ${c.green}npx playwright-hub <target-url> --file "<filename>"${c.reset}
+   • Technical test list:   ${c.cyan}npx playwright-hub list --raw${c.reset}
 `);
   process.exit(0);
 }
@@ -528,12 +520,18 @@ function renderExecutiveSummary(exitCode) {
   const durationSec = (stats.duration / 1000).toFixed(1);
   const isSuccess = exitCode === 0;
 
+  const w = { cat: 26, status: 10, passed: 10, findings: 16 };
+  const totalInner = w.cat + 2 + w.status + 2 + w.passed + 2 + w.findings + 2 + 3;
+  const summaryTitle = '🎭 AUDIT EXECUTIVE SUMMARY';
+  const leftPad = Math.floor((totalInner - 27) / 2);
+  const rightPad = totalInner - 27 - leftPad;
+
   console.log(`
-${c.cyan}┌─────────────────────────────────────────────────────────────┐
-│                 🎭 AUDIT EXECUTIVE SUMMARY                  │
-├───────────────────────┬──────────┬──────────────┬───────────┤
-│ Category              │ Status   │ Passed       │ Findings  │
-├───────────────────────┼──────────┼──────────────┼───────────┤${c.reset}`);
+${c.cyan}┌${'─'.repeat(totalInner)}┐
+│${' '.repeat(leftPad)}${c.bold}${summaryTitle}${c.reset}${c.cyan}${' '.repeat(rightPad)}│
+├${'─'.repeat(w.cat + 2)}┬${'─'.repeat(w.status + 2)}┬${'─'.repeat(w.passed + 2)}┬${'─'.repeat(w.findings + 2)}┤
+│ ${c.bold}${'Category'.padEnd(w.cat)}${c.reset}${c.cyan} │ ${c.bold}${'Status'.padEnd(w.status)}${c.reset}${c.cyan} │ ${c.bold}${'Passed'.padEnd(w.passed)}${c.reset}${c.cyan} │ ${c.bold}${'Findings'.padEnd(w.findings)}${c.reset}${c.cyan} │
+├${'─'.repeat(w.cat + 2)}┼${'─'.repeat(w.status + 2)}┼${'─'.repeat(w.passed + 2)}┼${'─'.repeat(w.findings + 2)}┤${c.reset}`);
 
   for (const [key, cat] of Object.entries(categories)) {
     const total = cat.passed + cat.failed + cat.skipped;
@@ -543,26 +541,28 @@ ${c.cyan}┌──────────────────────�
     let findingsStr;
 
     if (cat.failed > 0) {
-      statusBadge = `${c.red}${c.bold}FAILED${c.reset}  `;
-      findingsStr = `${c.red}${cat.failed} issues${c.reset} `;
+      statusBadge = `${c.red}${c.bold}${'FAILED'.padEnd(w.status)}${c.reset}`;
+      findingsStr = `${c.red}${`${cat.failed} issues`.padEnd(w.findings)}${c.reset}`;
     } else if (cat.passed === 0 && cat.skipped > 0) {
-      statusBadge = `${c.yellow}${c.bold}SKIPPED${c.reset} `;
-      findingsStr = `${c.dim}No forms found${c.reset} `;
+      statusBadge = `${c.yellow}${c.bold}${'SKIPPED'.padEnd(w.status)}${c.reset}`;
+      findingsStr = `${c.dim}${'N/A (Skipped)'.padEnd(w.findings)}${c.reset}`;
     } else {
-      statusBadge = `${c.green}${c.bold}PASSED${c.reset}  `;
-      findingsStr = `${c.green}0 issues${c.reset} `;
+      statusBadge = `${c.green}${c.bold}${'PASSED'.padEnd(w.status)}${c.reset}`;
+      findingsStr = `${c.green}${'0 issues'.padEnd(w.findings)}${c.reset}`;
     }
 
-    const passedStr = `${cat.passed} / ${cat.passed + cat.failed}`.padEnd(12);
-    console.log(`│ ${cat.title.padEnd(21)} │  ${statusBadge} │ ${passedStr} │ ${findingsStr.padEnd(17)} │`);
+    const passedRatio = (cat.passed === 0 && cat.skipped > 0) ? '0 / 0' : `${cat.passed} / ${cat.passed + cat.failed}`;
+    const passedStr = passedRatio.padEnd(w.passed);
+    console.log(`${c.cyan}│ ${c.reset}${cat.title.padEnd(w.cat)}${c.cyan} │ ${statusBadge}${c.cyan} │ ${c.reset}${passedStr}${c.cyan} │ ${findingsStr}${c.cyan} │${c.reset}`);
   }
 
-  console.log(`${c.cyan}├───────────────────────┴──────────┴──────────────┴───────────┤${c.reset}`);
+  console.log(`${c.cyan}├${'─'.repeat(totalInner)}┤${c.reset}`);
   const statusText = isSuccess ? '✔ ALL AUDITS PASSED' : '✖ AUDIT FINDINGS DETECTED';
   const statusColor = isSuccess ? c.green : c.red;
-  console.log(`│ Status : ${statusColor}${c.bold}${statusText.padEnd(26)}${c.reset}  Time: ${(durationSec + 's').padEnd(10)} │`);
-  console.log(`${c.cyan}└─────────────────────────────────────────────────────────────┘${c.reset}
+  const summaryBottom = `│ Status : ${statusColor}${c.bold}${statusText}${c.reset}  ${c.dim}|${c.reset}  Duration: ${c.bold}${durationSec}s${c.reset}`;
+  console.log(summaryBottom);
+  console.log(`${c.cyan}└${'─'.repeat(totalInner)}┘${c.reset}
 
-${c.dim}💡 Run '${c.reset}${c.green}npx playwright-hub report${c.reset}${c.dim}' to launch the full visual dashboard.${c.reset}
+${c.dim}💡 Run '${c.reset}${c.green}npx playwright-hub report${c.reset}${c.dim}' to launch the interactive visual HTML report.${c.reset}
 `);
 }
