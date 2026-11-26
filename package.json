@@ -29,6 +29,7 @@
     "test:forms": "playwright test tests/forms",
     "test:seo": "playwright test tests/seo",
     "test:assets": "playwright test tests/assets",
+    "test:preferences": "playwright test tests/preferences",
     "test:all": "playwright test"
   },
   "keywords": [

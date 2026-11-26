@@ -58,11 +58,12 @@ ${c.bold}AUDIT SUITES${c.reset}
   ${c.yellow}forms${c.reset}              Form validations (empty submission, email formats, accessible labels)
   ${c.yellow}seo${c.reset}                Headings hierarchy (<h1>), canonical, OpenGraph/Twitter, sitemap
   ${c.yellow}assets${c.reset}             Image payloads, modern formats (WebP/AVIF), alt tags & web fonts
+  ${c.yellow}preferences${c.reset}        prefers-reduced-motion, dark/light color schemes & print media
 
 ${c.bold}FILTERING OPTIONS${c.reset}
   ${c.cyan}--test, -t <name>${c.reset}   Run only tests matching this title/name ${c.dim}(e.g. -t "cookies")${c.reset}
   ${c.cyan}--file, -f <name>${c.reset}   Run only tests in this spec file ${c.dim}(e.g. -f "responsive")${c.reset}
-  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets ${c.dim}(default: all)${c.reset}
+  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets | preferences ${c.dim}(default: all)${c.reset}
 
 ${c.bold}OTHER OPTIONS${c.reset}
   ${c.cyan}--api-url <url>${c.reset}      Dedicated API endpoint ${c.dim}(defaults to target URL)${c.reset}
@@ -136,10 +137,13 @@ ${c.cyan}${c.bold}┌───────────────────�
   ${c.cyan}🖼️ assets${c.reset}     Audits image payload budgets, modern formats (WebP/AVIF), alt tags & web fonts
      ${c.dim}Individual tests: ${c.reset}"alt attribute", "file size budget", "modern formats", "layout shift", "web fonts", "natural render"
 
+  ${c.cyan}🌓 preferences${c.reset} Audits reduced motion, dark/light color schemes, contrast & print media
+     ${c.dim}Individual tests: ${c.reset}"reduced motion", "color scheme", "contrast", "print media", "forced colors"
+
 ${c.cyan}───────────────────────────────────────────────────────────────${c.reset}
 ${c.bold}💡 USAGE:${c.reset}
    • Run all audits:       ${c.green}npx playwright-hub <target-url>${c.reset}
-   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <basics|frontend|api|security|forms|seo|assets>${c.reset}
+   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <basics|frontend|api|security|forms|seo|assets|preferences>${c.reset}
    • Run test by name:     ${c.green}npx playwright-hub <target-url> --test "<name>"${c.reset}
    • Run test by file:     ${c.green}npx playwright-hub <target-url> --file "<filename>"${c.reset}
    • Raw technical list:   ${c.cyan}npx playwright-hub list --raw${c.reset}
@@ -312,6 +316,9 @@ switch (suite) {
   case 'assets':
     playwrightArgs.push('tests/assets');
     break;
+  case 'preferences':
+    playwrightArgs.push('tests/preferences');
+    break;
   case 'all':
   default:
     break;
@@ -337,6 +344,7 @@ const suiteLabels = {
   forms: 'Forms & Validation',
   seo: 'SEO & Social Graph',
   assets: 'Media & Asset Health',
+  preferences: 'User Preferences & Media',
 };
 
 const auditTargetLabel = testFilter
@@ -416,6 +424,7 @@ function renderExecutiveSummary(exitCode) {
     forms: { title: '📝 Form Validation', passed: 0, failed: 0, skipped: 0 },
     seo: { title: '🌐 SEO & Social Graph', passed: 0, failed: 0, skipped: 0 },
     assets: { title: '🖼️ Media & Asset Health', passed: 0, failed: 0, skipped: 0 },
+    preferences: { title: '🌓 User Preferences & Media', passed: 0, failed: 0, skipped: 0 },
   };
 
   if (fs.existsSync(reportJsonPath)) {
@@ -434,6 +443,7 @@ function renderExecutiveSummary(exitCode) {
           else if (file.includes('forms')) catKey = 'forms';
           else if (file.includes('seo')) catKey = 'seo';
           else if (file.includes('assets')) catKey = 'assets';
+          else if (file.includes('preferences')) catKey = 'preferences';
 
           countSpecs(suiteItem, categories[catKey]);
         }
