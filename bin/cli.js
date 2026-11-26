@@ -57,11 +57,12 @@ ${c.bold}AUDIT SUITES${c.reset}
   ${c.yellow}security${c.reset}           CSP/HSTS headers, cookie flags, sensitive file leaks
   ${c.yellow}forms${c.reset}              Form validations (empty submission, email formats, accessible labels)
   ${c.yellow}seo${c.reset}                Headings hierarchy (<h1>), canonical, OpenGraph/Twitter, sitemap
+  ${c.yellow}assets${c.reset}             Image payloads, modern formats (WebP/AVIF), alt tags & web fonts
 
 ${c.bold}FILTERING OPTIONS${c.reset}
   ${c.cyan}--test, -t <name>${c.reset}   Run only tests matching this title/name ${c.dim}(e.g. -t "cookies")${c.reset}
   ${c.cyan}--file, -f <name>${c.reset}   Run only tests in this spec file ${c.dim}(e.g. -f "responsive")${c.reset}
-  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo ${c.dim}(default: all)${c.reset}
+  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets ${c.dim}(default: all)${c.reset}
 
 ${c.bold}OTHER OPTIONS${c.reset}
   ${c.cyan}--api-url <url>${c.reset}      Dedicated API endpoint ${c.dim}(defaults to target URL)${c.reset}
@@ -132,10 +133,13 @@ ${c.cyan}${c.bold}┌───────────────────�
   ${c.cyan}🌐 seo${c.reset}        Audits heading hierarchy (one <h1>), canonical URLs, social cards & crawlers
      ${c.dim}Individual tests: ${c.reset}"heading", "language", "canonical", "social graph", "favicon", "structured data", "robots", "sitemap"
 
+  ${c.cyan}🖼️ assets${c.reset}     Audits image payload budgets, modern formats (WebP/AVIF), alt tags & web fonts
+     ${c.dim}Individual tests: ${c.reset}"alt attribute", "file size budget", "modern formats", "layout shift", "web fonts", "natural render"
+
 ${c.cyan}───────────────────────────────────────────────────────────────${c.reset}
 ${c.bold}💡 USAGE:${c.reset}
    • Run all audits:       ${c.green}npx playwright-hub <target-url>${c.reset}
-   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <basics|frontend|api|security|forms|seo>${c.reset}
+   • Run specific suite:   ${c.green}npx playwright-hub <target-url> --suite <basics|frontend|api|security|forms|seo|assets>${c.reset}
    • Run test by name:     ${c.green}npx playwright-hub <target-url> --test "<name>"${c.reset}
    • Run test by file:     ${c.green}npx playwright-hub <target-url> --file "<filename>"${c.reset}
    • Raw technical list:   ${c.cyan}npx playwright-hub list --raw${c.reset}
@@ -305,6 +309,9 @@ switch (suite) {
   case 'seo':
     playwrightArgs.push('tests/seo');
     break;
+  case 'assets':
+    playwrightArgs.push('tests/assets');
+    break;
   case 'all':
   default:
     break;
@@ -329,6 +336,7 @@ const suiteLabels = {
   security: 'Security Posture',
   forms: 'Forms & Validation',
   seo: 'SEO & Social Graph',
+  assets: 'Media & Asset Health',
 };
 
 const auditTargetLabel = testFilter
@@ -407,6 +415,7 @@ function renderExecutiveSummary(exitCode) {
     security: { title: '🛡️ Security Posture', passed: 0, failed: 0, skipped: 0 },
     forms: { title: '📝 Form Validation', passed: 0, failed: 0, skipped: 0 },
     seo: { title: '🌐 SEO & Social Graph', passed: 0, failed: 0, skipped: 0 },
+    assets: { title: '🖼️ Media & Asset Health', passed: 0, failed: 0, skipped: 0 },
   };
 
   if (fs.existsSync(reportJsonPath)) {
@@ -424,6 +433,7 @@ function renderExecutiveSummary(exitCode) {
           else if (file.includes('security')) catKey = 'security';
           else if (file.includes('forms')) catKey = 'forms';
           else if (file.includes('seo')) catKey = 'seo';
+          else if (file.includes('assets')) catKey = 'assets';
 
           countSpecs(suiteItem, categories[catKey]);
         }

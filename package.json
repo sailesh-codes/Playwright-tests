@@ -28,6 +28,7 @@
     "test:security": "playwright test tests/security",
     "test:forms": "playwright test tests/forms",
     "test:seo": "playwright test tests/seo",
+    "test:assets": "playwright test tests/assets",
     "test:all": "playwright test"
   },
   "keywords": [
