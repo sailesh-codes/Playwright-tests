@@ -35,6 +35,14 @@
     "test:i18n": "playwright test tests/i18n",
     "test:ecommerce": "playwright test tests/ecommerce",
     "test:visual": "playwright test tests/visual",
+    "test:performance": "playwright test tests/performance",
+    "test:compliance": "playwright test tests/compliance",
+    "test:analytics": "playwright test tests/analytics",
+    "test:chaos": "playwright test tests/chaos",
+    "test:files": "playwright test tests/files",
+    "test:search": "playwright test tests/search",
+    "test:concurrency": "playwright test tests/concurrency",
+    "test:realtime": "playwright test tests/realtime",
     "test:all": "playwright test"
   },
   "keywords": [

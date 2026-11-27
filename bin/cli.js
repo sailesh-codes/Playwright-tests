@@ -64,11 +64,19 @@ ${c.bold}AUDIT SUITES${c.reset}
   ${c.yellow}i18n${c.reset}               BCP 47 lang, hreflang alternates, RTL layout, raw keys
   ${c.yellow}ecommerce${c.reset}          Storefront detection, cart accessibility, HTTPS checkout
   ${c.yellow}visual${c.reset}             Multi-viewport visual baseline regression & pixel stability
+  ${c.yellow}performance${c.reset}        Long tasks (>50ms), JS heap memory, third-party bloat
+  ${c.yellow}compliance${c.reset}         GDPR pre-consent cookie check, privacy & terms links
+  ${c.yellow}analytics${c.reset}          DataLayer event validation & ad-blocker crash prevention
+  ${c.yellow}chaos${c.reset}              Slow 3G throttling, 500 error boundary fallbacks
+  ${c.yellow}files${c.reset}              File upload input limits, accept types & download links
+  ${c.yellow}search${c.reset}             Search input debouncing, empty states & query sync
+  ${c.yellow}concurrency${c.reset}        Multi-tab session isolation & cross-tab storage sync
+  ${c.yellow}realtime${c.reset}           WebSocket connection stability & Server-Sent Events
 
 ${c.bold}FILTERING OPTIONS${c.reset}
   ${c.cyan}--test, -t <name>${c.reset}   Run only tests matching this title/name ${c.dim}(e.g. -t "cookies")${c.reset}
   ${c.cyan}--file, -f <name>${c.reset}   Run only tests in this spec file ${c.dim}(e.g. -f "responsive")${c.reset}
-  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets | preferences | auth | pwa | i18n | ecommerce | visual ${c.dim}(default: all)${c.reset}
+  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets | preferences | auth | pwa | i18n | ecommerce | visual | performance | compliance | analytics | chaos | files | search | concurrency | realtime ${c.dim}(default: all)${c.reset}
 
 ${c.bold}OTHER OPTIONS${c.reset}
   ${c.cyan}--api-url <url>${c.reset}      Dedicated API endpoint ${c.dim}(defaults to target URL)${c.reset}
@@ -130,9 +138,17 @@ if (command === 'list' || command === 'ls' || command === 'list-tests') {
     { id: 'i18n', cat: 'i18n & Locale', focus: 'BCP 47 tags, hreflang alternates & RTL', keys: 'locale, alternates' },
     { id: 'ecommerce', cat: 'E-Commerce Funnel', focus: 'Storefront signals, cart & HTTPS pay', keys: 'prices, cart, pay' },
     { id: 'visual', cat: 'Visual Regression', focus: 'Multi-viewport screenshots & masks', keys: 'desktop, mobile' },
+    { id: 'performance', cat: 'Performance & Vitals', focus: 'Long tasks (>50ms), heap & script bloat', keys: 'long tasks, heap' },
+    { id: 'compliance', cat: 'GDPR & Privacy', focus: 'Pre-consent cookies, CMP & legal links', keys: 'cookies, consent' },
+    { id: 'analytics', cat: 'Analytics & Events', focus: 'DataLayer validation & ad-block safety', keys: 'dataLayer, ad-block' },
+    { id: 'chaos', cat: 'Chaos & Resilience', focus: 'Slow 3G, 500 error boundary & aborts', keys: 'slow 3g, 500 fallback' },
+    { id: 'files', cat: 'Files & Uploads', focus: 'Upload inputs, accept filters & download', keys: 'upload, download' },
+    { id: 'search', cat: 'Search & Query', focus: 'Input debouncing, empty states & sync', keys: 'typing, query sync' },
+    { id: 'concurrency', cat: 'Multi-Tab & Sync', focus: 'Cross-tab storage & BroadcastChannel', keys: 'multi-tab, sync' },
+    { id: 'realtime', cat: 'Real-Time & Stream', focus: 'WebSocket connections, SSE & streaming', keys: 'websocket, sse' },
   ];
 
-  const w = { id: 15, cat: 19, focus: 40, keys: 20 };
+  const w = { id: 15, cat: 20, focus: 40, keys: 21 };
   const totalInner = w.id + 2 + w.cat + 2 + w.focus + 2 + w.keys + 2 + 3;
   const title = '🎭 PLAYWRIGHT-HUB: AUDIT SUITES CATALOG';
   const visualTitleLen = 40;
@@ -346,6 +362,30 @@ switch (suite) {
   case 'visual':
     playwrightArgs.push('tests/visual');
     break;
+  case 'performance':
+    playwrightArgs.push('tests/performance');
+    break;
+  case 'compliance':
+    playwrightArgs.push('tests/compliance');
+    break;
+  case 'analytics':
+    playwrightArgs.push('tests/analytics');
+    break;
+  case 'chaos':
+    playwrightArgs.push('tests/chaos');
+    break;
+  case 'files':
+    playwrightArgs.push('tests/files');
+    break;
+  case 'search':
+    playwrightArgs.push('tests/search');
+    break;
+  case 'concurrency':
+    playwrightArgs.push('tests/concurrency');
+    break;
+  case 'realtime':
+    playwrightArgs.push('tests/realtime');
+    break;
   case 'all':
   default:
     break;
@@ -377,6 +417,14 @@ const suiteLabels = {
   i18n: 'i18n & Localization',
   ecommerce: 'E-Commerce Core Funnel',
   visual: 'Visual Regression & Layout',
+  performance: 'Performance & Vitals',
+  compliance: 'GDPR & Privacy Compliance',
+  analytics: 'Analytics & Tracking',
+  chaos: 'Chaos & Resilience',
+  files: 'File Uploads & Downloads',
+  search: 'Search & Navigation',
+  concurrency: 'Multi-Tab & State Sync',
+  realtime: 'Real-Time & WebSockets',
 };
 
 const auditTargetLabel = testFilter
@@ -462,6 +510,14 @@ function renderExecutiveSummary(exitCode) {
     i18n: { title: '🌍 i18n & Localization', passed: 0, failed: 0, skipped: 0 },
     ecommerce: { title: '🛒 E-Commerce Funnel', passed: 0, failed: 0, skipped: 0 },
     visual: { title: '📸 Visual Regression', passed: 0, failed: 0, skipped: 0 },
+    performance: { title: '⚡ Performance & Vitals', passed: 0, failed: 0, skipped: 0 },
+    compliance: { title: '⚖️ GDPR & Compliance', passed: 0, failed: 0, skipped: 0 },
+    analytics: { title: '📊 Analytics & Tracking', passed: 0, failed: 0, skipped: 0 },
+    chaos: { title: '🌪️ Chaos & Resilience', passed: 0, failed: 0, skipped: 0 },
+    files: { title: '📁 File Workflows', passed: 0, failed: 0, skipped: 0 },
+    search: { title: '🔎 Search & Filtering', passed: 0, failed: 0, skipped: 0 },
+    concurrency: { title: '🔄 Multi-Tab & Sync', passed: 0, failed: 0, skipped: 0 },
+    realtime: { title: '📡 Real-Time & Streams', passed: 0, failed: 0, skipped: 0 },
   };
 
   if (fs.existsSync(reportJsonPath)) {
@@ -486,6 +542,14 @@ function renderExecutiveSummary(exitCode) {
           else if (file.includes('i18n')) catKey = 'i18n';
           else if (file.includes('ecommerce')) catKey = 'ecommerce';
           else if (file.includes('visual')) catKey = 'visual';
+          else if (file.includes('performance')) catKey = 'performance';
+          else if (file.includes('compliance')) catKey = 'compliance';
+          else if (file.includes('analytics')) catKey = 'analytics';
+          else if (file.includes('chaos')) catKey = 'chaos';
+          else if (file.includes('files')) catKey = 'files';
+          else if (file.includes('search')) catKey = 'search';
+          else if (file.includes('concurrency')) catKey = 'concurrency';
+          else if (file.includes('realtime')) catKey = 'realtime';
 
           if (categories[catKey]) {
             countSpecs(suiteItem, categories[catKey]);

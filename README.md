@@ -92,7 +92,7 @@ npm run audit
 
 ## 🎭 Audit Suites Catalog
 
-`playwright-hub` includes **13 specialized audit suites** that evaluate modern web applications:
+`playwright-hub` includes **21 specialized audit suites** that evaluate modern web applications across every layer:
 
 | Suite (`--suite`) | Category | Scope & Focus | Verification Keys (`--test`) |
 | :--- | :--- | :--- | :--- |
@@ -109,6 +109,14 @@ npm run audit
 | **`i18n`** | 🌍 i18n & Locale | BCP 47 tags, hreflang alternates & RTL layouts | `language declaration`, `hreflang`, `RTL layout` |
 | **`ecommerce`** | 🛒 E-Commerce Funnel | Storefront signals, cart state & HTTPS checkout | `storefront detection`, `cart interaction`, `pricing` |
 | **`visual`** | 📸 Visual Regression | Multi-viewport screenshot diffs (desktop, tablet, mobile) | `desktop layout`, `tablet layout`, `mobile layout` |
+| **`performance`** | ⚡ Performance & Vitals | Long tasks (>50ms), JS heap memory & script bloat | `long tasks`, `heap`, `scripts` |
+| **`compliance`** | ⚖️ GDPR & Compliance | Pre-consent cookie tracking, CMP & legal links | `cookies`, `consent`, `legal` |
+| **`analytics`** | 📊 Analytics & Events | DataLayer validation, event payload & ad-block safety | `dataLayer`, `ad-block` |
+| **`chaos`** | 🌪️ Chaos & Resilience | Slow 3G throttling, 500 error boundary & asset aborts | `slow 3g`, `500 fallback` |
+| **`files`** | 📁 Files & Uploads | Upload input limits, accept filters & download links | `upload`, `download` |
+| **`search`** | 🔎 Search & Filtering | Input debouncing, empty states & query param sync | `typing`, `query sync` |
+| **`concurrency`** | 🔄 Multi-Tab & Sync | Cross-tab localStorage events & BroadcastChannel | `multi-tab`, `sync` |
+| **`realtime`** | 📡 Real-Time & Streams | WebSocket connection monitoring & SSE streams | `websocket`, `sse` |
 
 ---
 
@@ -179,7 +187,15 @@ npx playwright-hub https://example.com --file "validation"
 │   ├── pwa/                    # 📱 Web manifest, service worker & offline fallback
 │   ├── i18n/                   # 🌍 BCP 47 lang tags, hreflang & RTL layout integrity
 │   ├── ecommerce/              # 🛒 Storefront detection, cart state & HTTPS checkout
-│   └── visual/                 # 📸 Multi-viewport pixel baselines & dynamic masking
+│   ├── visual/                 # 📸 Multi-viewport pixel baselines & dynamic masking
+│   ├── performance/            # ⚡ Long tasks (>50ms), heap memory & script payloads
+│   ├── compliance/             # ⚖️ Pre-consent cookies, CMP dialogs & legal policies
+│   ├── analytics/              # 📊 DataLayer events, telemetry & ad-block safety
+│   ├── chaos/                  # 🌪️ Slow 3G throttling, 500 error boundary & asset aborts
+│   ├── files/                  # 📁 File upload input limits, accept types & downloads
+│   ├── search/                 # 🔎 Input debouncing, empty states & query sync
+│   ├── concurrency/            # 🔄 Multi-tab localStorage events & BroadcastChannel
+│   └── realtime/               # 📡 WebSocket connection monitoring & SSE streams
 └── utils/
     └── config.ts               # Environment configuration loader
 ```
