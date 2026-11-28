@@ -1,6 +1,6 @@
 {
   "name": "playwright-hub",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Turnkey automated Web & API quality, accessibility, performance, and security audit CLI powered by Playwright",
   "main": "index.js",
   "bin": {
