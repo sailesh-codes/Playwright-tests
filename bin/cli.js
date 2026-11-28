@@ -72,11 +72,12 @@ ${c.bold}AUDIT SUITES${c.reset}
   ${c.yellow}search${c.reset}             Search input debouncing, empty states & query sync
   ${c.yellow}concurrency${c.reset}        Multi-tab session isolation & cross-tab storage sync
   ${c.yellow}realtime${c.reset}           WebSocket connection stability & Server-Sent Events
+  ${c.yellow}booking${c.reset}            Live location detection, real-time slot updation & hold timers
 
 ${c.bold}FILTERING OPTIONS${c.reset}
   ${c.cyan}--test, -t <name>${c.reset}   Run only tests matching this title/name ${c.dim}(e.g. -t "cookies")${c.reset}
   ${c.cyan}--file, -f <name>${c.reset}   Run only tests in this spec file ${c.dim}(e.g. -f "responsive")${c.reset}
-  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets | preferences | auth | pwa | i18n | ecommerce | visual | performance | compliance | analytics | chaos | files | search | concurrency | realtime ${c.dim}(default: all)${c.reset}
+  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets | preferences | auth | pwa | i18n | ecommerce | visual | performance | compliance | analytics | chaos | files | search | concurrency | realtime | booking ${c.dim}(default: all)${c.reset}
 
 ${c.bold}OTHER OPTIONS${c.reset}
   ${c.cyan}--api-url <url>${c.reset}      Dedicated API endpoint ${c.dim}(defaults to target URL)${c.reset}
@@ -146,6 +147,7 @@ if (command === 'list' || command === 'ls' || command === 'list-tests') {
     { id: 'search', cat: 'Search & Query', focus: 'Input debouncing, empty states & sync', keys: 'typing, query sync' },
     { id: 'concurrency', cat: 'Multi-Tab & Sync', focus: 'Cross-tab storage & BroadcastChannel', keys: 'multi-tab, sync' },
     { id: 'realtime', cat: 'Real-Time & Stream', focus: 'WebSocket connections, SSE & streaming', keys: 'websocket, sse' },
+    { id: 'booking', cat: 'Live Slot Booking', focus: 'Live location & real-time slot updates', keys: 'location, slots, sync' },
   ];
 
   const w = { id: 15, cat: 20, focus: 40, keys: 21 };
@@ -386,6 +388,9 @@ switch (suite) {
   case 'realtime':
     playwrightArgs.push('tests/realtime');
     break;
+  case 'booking':
+    playwrightArgs.push('tests/booking');
+    break;
   case 'all':
   default:
     break;
@@ -425,6 +430,7 @@ const suiteLabels = {
   search: 'Search & Navigation',
   concurrency: 'Multi-Tab & State Sync',
   realtime: 'Real-Time & WebSockets',
+  booking: 'Live Slot Booking & Location',
 };
 
 const auditTargetLabel = testFilter
@@ -518,6 +524,7 @@ function renderExecutiveSummary(exitCode) {
     search: { title: '🔎 Search & Filtering', passed: 0, failed: 0, skipped: 0 },
     concurrency: { title: '🔄 Multi-Tab & Sync', passed: 0, failed: 0, skipped: 0 },
     realtime: { title: '📡 Real-Time & Streams', passed: 0, failed: 0, skipped: 0 },
+    booking: { title: '📍 Live Slot Booking', passed: 0, failed: 0, skipped: 0 },
   };
 
   if (fs.existsSync(reportJsonPath)) {
@@ -550,6 +557,7 @@ function renderExecutiveSummary(exitCode) {
           else if (file.includes('search')) catKey = 'search';
           else if (file.includes('concurrency')) catKey = 'concurrency';
           else if (file.includes('realtime')) catKey = 'realtime';
+          else if (file.includes('booking')) catKey = 'booking';
 
           if (categories[catKey]) {
             countSpecs(suiteItem, categories[catKey]);

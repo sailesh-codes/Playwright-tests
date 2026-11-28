@@ -43,6 +43,7 @@
     "test:search": "playwright test tests/search",
     "test:concurrency": "playwright test tests/concurrency",
     "test:realtime": "playwright test tests/realtime",
+    "test:booking": "playwright test tests/booking",
     "test:all": "playwright test"
   },
   "keywords": [

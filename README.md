@@ -92,7 +92,7 @@ npm run audit
 
 ## 🎭 Audit Suites Catalog
 
-`playwright-hub` includes **21 specialized audit suites** that evaluate modern web applications across every layer:
+`playwright-hub` includes **22 specialized audit suites** that evaluate modern web applications across every layer:
 
 | Suite (`--suite`) | Category | Scope & Focus | Verification Keys (`--test`) |
 | :--- | :--- | :--- | :--- |
@@ -117,6 +117,7 @@ npm run audit
 | **`search`** | 🔎 Search & Filtering | Input debouncing, empty states & query param sync | `typing`, `query sync` |
 | **`concurrency`** | 🔄 Multi-Tab & Sync | Cross-tab localStorage events & BroadcastChannel | `multi-tab`, `sync` |
 | **`realtime`** | 📡 Real-Time & Streams | WebSocket connection monitoring & SSE streams | `websocket`, `sse` |
+| **`booking`** | 📍 Live Slot Booking | Live geolocation & real-time slot updates | `location`, `slots`, `timers` |
 
 ---
 
@@ -132,6 +133,7 @@ npx playwright-hub https://example.com --suite forms
 npx playwright-hub https://example.com --suite seo
 npx playwright-hub https://example.com --suite assets
 npx playwright-hub https://example.com --suite preferences
+npx playwright-hub https://example.com --suite booking
 
 # Run a specific test by name (regex grep):
 npx playwright-hub https://example.com --test "cookies"
@@ -195,7 +197,8 @@ npx playwright-hub https://example.com --file "validation"
 │   ├── files/                  # 📁 File upload input limits, accept types & downloads
 │   ├── search/                 # 🔎 Input debouncing, empty states & query sync
 │   ├── concurrency/            # 🔄 Multi-tab localStorage events & BroadcastChannel
-│   └── realtime/               # 📡 WebSocket connection monitoring & SSE streams
+│   ├── realtime/               # 📡 WebSocket connection monitoring & SSE streams
+│   └── booking/                # 📍 Live geolocation, slot updation & reservation hold timers
 └── utils/
     └── config.ts               # Environment configuration loader
 ```
