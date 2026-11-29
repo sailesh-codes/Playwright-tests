@@ -43,7 +43,7 @@ test.describe('Media & Asset Health: Image Budgets, Modern Formats, Dimensions &
     await page.goto('/', { waitUntil: 'networkidle' });
   });
 
-  test('Image Accessibility: Every <img> element defines an alt attribute (descriptive or decorative)', async ({ page }) => {
+  test('Check that images have descriptive text for visually impaired visitors', async ({ page }) => {
     const audit = await page.evaluate(() => {
       const images = Array.from(document.querySelectorAll('img'));
       const missingAlt: { src: string; outerHTML: string }[] = [];
@@ -84,7 +84,7 @@ test.describe('Media & Asset Health: Image Budgets, Modern Formats, Dimensions &
     ).toHaveLength(0);
   });
 
-  test('Image File Size Budget: No single image exceeds the maximum payload threshold', async ({ page }) => {
+  test('Check that image file sizes are optimized so pages load fast', async ({ page }) => {
     // Configurable budget in KB (default: 750 KB)
     const budgetKb = parseInt(process.env.MAX_IMAGE_SIZE_KB || '750', 10);
 
@@ -110,7 +110,7 @@ test.describe('Media & Asset Health: Image Budgets, Modern Formats, Dimensions &
     ).toHaveLength(0);
   });
 
-  test('Modern Image Formats: Evaluates adoption of WebP, AVIF, or vector SVG over legacy rasters', async ({ page }) => {
+  test('Check that images use modern lightweight web formats', async ({ page }) => {
     if (imageResponses.length === 0) {
       return;
     }
@@ -160,7 +160,7 @@ test.describe('Media & Asset Health: Image Budgets, Modern Formats, Dimensions &
     expect(true).toBeTruthy();
   });
 
-  test('Layout Shift (CLS) Prevention: Visible images declare explicit width and height or aspect-ratio', async ({ page }) => {
+  test('Check that images have set dimensions so the page does not jump around while loading', async ({ page }) => {
     const unsizedImages = await page.evaluate(() => {
       const images = Array.from(document.querySelectorAll('img'));
       const unsized: { src: string; outerHTML: string }[] = [];
@@ -207,7 +207,7 @@ test.describe('Media & Asset Health: Image Budgets, Modern Formats, Dimensions &
     }
   });
 
-  test('Web Fonts: Declared custom fonts load successfully without font face rejection', async ({ page }) => {
+  test('Check that custom fonts load cleanly without visual glitches', async ({ page }) => {
     const fontReport = await page.evaluate(async () => {
       if (!('fonts' in document)) {
         return { supported: false, status: 'unsupported', count: 0, failedFonts: [] };
@@ -255,7 +255,7 @@ test.describe('Media & Asset Health: Image Budgets, Modern Formats, Dimensions &
     expect(fontReport.failedFonts, `Detected fonts that failed to load: ${fontReport.failedFonts.join(', ')}`).toHaveLength(0);
   });
 
-  test('Image Natural Render: All visible images render with non-zero dimensions without 404s', async ({ page }) => {
+  test('Check that all images display with proper height and width', async ({ page }) => {
     const brokenImages = await page.evaluate(() => {
       const images = Array.from(document.querySelectorAll('img'));
       const broken: string[] = [];

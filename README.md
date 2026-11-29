@@ -92,7 +92,7 @@ npm run audit
 
 ## 🎭 Audit Suites Catalog
 
-`playwright-hub` includes **22 specialized audit suites** that evaluate modern web applications across every layer:
+`playwright-hub` includes **23 specialized audit suites** that evaluate modern web applications across every layer:
 
 | Suite (`--suite`) | Category | Scope & Focus | Verification Keys (`--test`) |
 | :--- | :--- | :--- | :--- |
@@ -105,8 +105,8 @@ npm run audit
 | **`assets`** | 🖼️ Media & Assets | WebP/AVIF adoption, size budget & web fonts | `alt attribute`, `file size budget`, `web fonts` |
 | **`preferences`** | 🌓 User Preferences | Dark/light mode, reduced motion & print media | `reduced motion`, `color scheme`, `contrast`, `print` |
 | **`auth`** | 🔒 Auth & Security | Route gating (401/403/login redirect) & token leaks | `route protection`, `form elements`, `session tokens` |
-| **`pwa`** | 📱 PWA & Offline | Manifest JSON, service worker & offline mode | `manifest`, `mobile web app`, `service worker` |
-| **`i18n`** | 🌍 i18n & Locale | BCP 47 tags, hreflang alternates & RTL layouts | `language declaration`, `hreflang`, `RTL layout` |
+| **`app`** | 📱 Mobile App & Offline | Install prompt, app icons & offline mode | `app`, `offline`, `install` |
+| **`languages`** | 🌍 Languages & Locale | Language tags, regional links & RTL layouts | `language`, `links`, `RTL` |
 | **`ecommerce`** | 🛒 E-Commerce Funnel | Storefront signals, cart state & HTTPS checkout | `storefront detection`, `cart interaction`, `pricing` |
 | **`visual`** | 📸 Visual Regression | Multi-viewport screenshot diffs (desktop, tablet, mobile) | `desktop layout`, `tablet layout`, `mobile layout` |
 | **`performance`** | ⚡ Performance & Vitals | Long tasks (>50ms), JS heap memory & script bloat | `long tasks`, `heap`, `scripts` |
@@ -118,6 +118,7 @@ npm run audit
 | **`concurrency`** | 🔄 Multi-Tab & Sync | Cross-tab localStorage events & BroadcastChannel | `multi-tab`, `sync` |
 | **`realtime`** | 📡 Real-Time & Streams | WebSocket connection monitoring & SSE streams | `websocket`, `sse` |
 | **`booking`** | 📍 Live Slot Booking | Live geolocation & real-time slot updates | `location`, `slots`, `timers` |
+| **`billing`** | 💳 Billing Security | Payment masking, invoice access & card safety | `payment`, `invoice`, `card` |
 
 ---
 
@@ -134,6 +135,7 @@ npx playwright-hub https://example.com --suite seo
 npx playwright-hub https://example.com --suite assets
 npx playwright-hub https://example.com --suite preferences
 npx playwright-hub https://example.com --suite booking
+npx playwright-hub https://example.com --suite billing
 
 # Run a specific test by name (regex grep):
 npx playwright-hub https://example.com --test "cookies"
@@ -186,8 +188,8 @@ npx playwright-hub https://example.com --file "validation"
 │   ├── assets/                 # 🖼️ WebP/AVIF adoption, size budgets & web fonts
 │   ├── preferences/            # 🌓 Reduced motion, dark/light mode & print CSS
 │   ├── auth/                   # 🔒 Route gating, credential masking & token leaks
-│   ├── pwa/                    # 📱 Web manifest, service worker & offline fallback
-│   ├── i18n/                   # 🌍 BCP 47 lang tags, hreflang & RTL layout integrity
+│   ├── app/                    # 📱 Installable mobile app features, full-screen & offline mode (alias: pwa)
+│   ├── languages/              # 🌍 Language tags, regional links & RTL layout (alias: i18n)
 │   ├── ecommerce/              # 🛒 Storefront detection, cart state & HTTPS checkout
 │   ├── visual/                 # 📸 Multi-viewport pixel baselines & dynamic masking
 │   ├── performance/            # ⚡ Long tasks (>50ms), heap memory & script payloads
@@ -198,7 +200,8 @@ npx playwright-hub https://example.com --file "validation"
 │   ├── search/                 # 🔎 Input debouncing, empty states & query sync
 │   ├── concurrency/            # 🔄 Multi-tab localStorage events & BroadcastChannel
 │   ├── realtime/               # 📡 WebSocket connection monitoring & SSE streams
-│   └── booking/                # 📍 Live geolocation, slot updation & reservation hold timers
+│   ├── booking/                # 📍 Live geolocation, slot updation & reservation hold timers
+│   └── billing/                # 💳 Payment data masking, invoice safety & checkout protection
 └── utils/
     └── config.ts               # Environment configuration loader
 ```

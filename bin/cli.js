@@ -60,8 +60,8 @@ ${c.bold}AUDIT SUITES${c.reset}
   ${c.yellow}assets${c.reset}             Image payloads, modern formats (WebP/AVIF), alt tags & web fonts
   ${c.yellow}preferences${c.reset}        prefers-reduced-motion, dark/light color schemes & print media
   ${c.yellow}auth${c.reset}               Route protection, login form security, credential masking
-  ${c.yellow}pwa${c.reset}                Manifest, service worker, mobile framing & offline fallback
-  ${c.yellow}i18n${c.reset}               BCP 47 lang, hreflang alternates, RTL layout, raw keys
+  ${c.yellow}app, pwa${c.reset}            Installable mobile app features, full-screen display & offline mode
+  ${c.yellow}languages, i18n${c.reset}    Language declaration, regional links, RTL & translation checks
   ${c.yellow}ecommerce${c.reset}          Storefront detection, cart accessibility, HTTPS checkout
   ${c.yellow}visual${c.reset}             Multi-viewport visual baseline regression & pixel stability
   ${c.yellow}performance${c.reset}        Long tasks (>50ms), JS heap memory, third-party bloat
@@ -73,11 +73,12 @@ ${c.bold}AUDIT SUITES${c.reset}
   ${c.yellow}concurrency${c.reset}        Multi-tab session isolation & cross-tab storage sync
   ${c.yellow}realtime${c.reset}           WebSocket connection stability & Server-Sent Events
   ${c.yellow}booking${c.reset}            Live location detection, real-time slot updation & hold timers
+  ${c.yellow}billing${c.reset}            Payment masking, invoice access & financial data safety
 
 ${c.bold}FILTERING OPTIONS${c.reset}
   ${c.cyan}--test, -t <name>${c.reset}   Run only tests matching this title/name ${c.dim}(e.g. -t "cookies")${c.reset}
   ${c.cyan}--file, -f <name>${c.reset}   Run only tests in this spec file ${c.dim}(e.g. -f "responsive")${c.reset}
-  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets | preferences | auth | pwa | i18n | ecommerce | visual | performance | compliance | analytics | chaos | files | search | concurrency | realtime | booking ${c.dim}(default: all)${c.reset}
+  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets | preferences | auth | app | languages | ecommerce | visual | performance | compliance | analytics | chaos | files | search | concurrency | realtime | booking | billing ${c.dim}(default: all)${c.reset}
 
 ${c.bold}OTHER OPTIONS${c.reset}
   ${c.cyan}--api-url <url>${c.reset}      Dedicated API endpoint ${c.dim}(defaults to target URL)${c.reset}
@@ -135,8 +136,8 @@ if (command === 'list' || command === 'ls' || command === 'list-tests') {
     { id: 'assets', cat: 'Media & Assets', focus: 'WebP/AVIF adoption, size budget & fonts', keys: 'formats, alt, CLS' },
     { id: 'preferences', cat: 'User Preferences', focus: 'Dark/light mode, reduced motion, print', keys: 'themes, contrast' },
     { id: 'auth', cat: 'Auth & Security', focus: 'Route gating (401/403) & token leaks', keys: 'gating, forms, token' },
-    { id: 'pwa', cat: 'PWA & Offline', focus: 'Manifest JSON, service worker & cache', keys: 'manifest, offline' },
-    { id: 'i18n', cat: 'i18n & Locale', focus: 'BCP 47 tags, hreflang alternates & RTL', keys: 'locale, alternates' },
+    { id: 'app', cat: 'Mobile App & Offline', focus: 'Install prompt, app icons & offline mode', keys: 'app, offline, install' },
+    { id: 'languages', cat: 'Languages & Locale', focus: 'Language tags, regional links & RTL', keys: 'language, links, RTL' },
     { id: 'ecommerce', cat: 'E-Commerce Funnel', focus: 'Storefront signals, cart & HTTPS pay', keys: 'prices, cart, pay' },
     { id: 'visual', cat: 'Visual Regression', focus: 'Multi-viewport screenshots & masks', keys: 'desktop, mobile' },
     { id: 'performance', cat: 'Performance & Vitals', focus: 'Long tasks (>50ms), heap & script bloat', keys: 'long tasks, heap' },
@@ -148,6 +149,7 @@ if (command === 'list' || command === 'ls' || command === 'list-tests') {
     { id: 'concurrency', cat: 'Multi-Tab & Sync', focus: 'Cross-tab storage & BroadcastChannel', keys: 'multi-tab, sync' },
     { id: 'realtime', cat: 'Real-Time & Stream', focus: 'WebSocket connections, SSE & streaming', keys: 'websocket, sse' },
     { id: 'booking', cat: 'Live Slot Booking', focus: 'Live location & real-time slot updates', keys: 'location, slots, sync' },
+    { id: 'billing', cat: 'Billing Security', focus: 'Payment masking, invoices & card safety', keys: 'payment, invoice, card' },
   ];
 
   const w = { id: 15, cat: 20, focus: 40, keys: 21 };
@@ -352,11 +354,13 @@ switch (suite) {
   case 'auth':
     playwrightArgs.push('tests/auth');
     break;
+  case 'app':
   case 'pwa':
-    playwrightArgs.push('tests/pwa');
+    playwrightArgs.push('tests/app');
     break;
+  case 'languages':
   case 'i18n':
-    playwrightArgs.push('tests/i18n');
+    playwrightArgs.push('tests/languages');
     break;
   case 'ecommerce':
     playwrightArgs.push('tests/ecommerce');
@@ -391,6 +395,9 @@ switch (suite) {
   case 'booking':
     playwrightArgs.push('tests/booking');
     break;
+  case 'billing':
+    playwrightArgs.push('tests/billing');
+    break;
   case 'all':
   default:
     break;
@@ -418,8 +425,10 @@ const suiteLabels = {
   assets: 'Media & Asset Health',
   preferences: 'User Preferences & Media',
   auth: 'Auth & Route Protection',
-  pwa: 'PWA & Offline Resilience',
-  i18n: 'i18n & Localization',
+  app: 'Mobile App & Offline Mode',
+  pwa: 'Mobile App & Offline Mode',
+  languages: 'Languages & Translations',
+  i18n: 'Languages & Translations',
   ecommerce: 'E-Commerce Core Funnel',
   visual: 'Visual Regression & Layout',
   performance: 'Performance & Vitals',
@@ -431,6 +440,7 @@ const suiteLabels = {
   concurrency: 'Multi-Tab & State Sync',
   realtime: 'Real-Time & WebSockets',
   booking: 'Live Slot Booking & Location',
+  billing: 'Billing Software & Payment Security',
 };
 
 const auditTargetLabel = testFilter
@@ -512,8 +522,8 @@ function renderExecutiveSummary(exitCode) {
     assets: { title: '🖼️ Media & Asset Health', passed: 0, failed: 0, skipped: 0 },
     preferences: { title: '🌓 User Preferences & Media', passed: 0, failed: 0, skipped: 0 },
     auth: { title: '🔒 Auth & Route Protection', passed: 0, failed: 0, skipped: 0 },
-    pwa: { title: '📱 PWA & Offline Resilience', passed: 0, failed: 0, skipped: 0 },
-    i18n: { title: '🌍 i18n & Localization', passed: 0, failed: 0, skipped: 0 },
+    app: { title: '📱 Mobile App & Offline', passed: 0, failed: 0, skipped: 0 },
+    languages: { title: '🌍 Languages & Locale', passed: 0, failed: 0, skipped: 0 },
     ecommerce: { title: '🛒 E-Commerce Funnel', passed: 0, failed: 0, skipped: 0 },
     visual: { title: '📸 Visual Regression', passed: 0, failed: 0, skipped: 0 },
     performance: { title: '⚡ Performance & Vitals', passed: 0, failed: 0, skipped: 0 },
@@ -525,6 +535,7 @@ function renderExecutiveSummary(exitCode) {
     concurrency: { title: '🔄 Multi-Tab & Sync', passed: 0, failed: 0, skipped: 0 },
     realtime: { title: '📡 Real-Time & Streams', passed: 0, failed: 0, skipped: 0 },
     booking: { title: '📍 Live Slot Booking', passed: 0, failed: 0, skipped: 0 },
+    billing: { title: '💳 Billing Security', passed: 0, failed: 0, skipped: 0 },
   };
 
   if (fs.existsSync(reportJsonPath)) {
@@ -539,14 +550,15 @@ function renderExecutiveSummary(exitCode) {
           let catKey = 'basics';
           if (file.includes('frontend')) catKey = 'frontend';
           else if (file.includes('api')) catKey = 'api';
+          else if (file.includes('billing')) catKey = 'billing';
           else if (file.includes('security')) catKey = 'security';
           else if (file.includes('forms')) catKey = 'forms';
           else if (file.includes('seo')) catKey = 'seo';
           else if (file.includes('assets')) catKey = 'assets';
           else if (file.includes('preferences')) catKey = 'preferences';
           else if (file.includes('auth')) catKey = 'auth';
-          else if (file.includes('pwa')) catKey = 'pwa';
-          else if (file.includes('i18n')) catKey = 'i18n';
+          else if (file.includes('app') || file.includes('pwa')) catKey = 'app';
+          else if (file.includes('languages') || file.includes('i18n')) catKey = 'languages';
           else if (file.includes('ecommerce')) catKey = 'ecommerce';
           else if (file.includes('visual')) catKey = 'visual';
           else if (file.includes('performance')) catKey = 'performance';

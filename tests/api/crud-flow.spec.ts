@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('API: RESTful CRUD Operations & Error Handling', () => {
   let createdItemId: number | string = 1;
 
-  test('GET: Fetch collection of items with query parameters', async ({ request }) => {
+  test('Check fetching a list of items from the server', async ({ request }) => {
     const response = await request.get('/products?limit=5&select=title,price');
     expect(response.status()).toBe(200);
 
@@ -20,7 +20,7 @@ test.describe('API: RESTful CRUD Operations & Error Handling', () => {
     }
   });
 
-  test('GET: Fetch single item by ID', async ({ request }) => {
+  test('Check fetching a single item by its ID', async ({ request }) => {
     const response = await request.get(`/products/1`);
     expect(response.status()).toBe(200);
 
@@ -30,7 +30,7 @@ test.describe('API: RESTful CRUD Operations & Error Handling', () => {
     console.log(`[INFO] Fetched product id=1: "${item.title}"`);
   });
 
-  test('POST: Create a new resource with JSON payload', async ({ request }) => {
+  test('Check creating a new item on the server', async ({ request }) => {
     const newProduct = {
       title: 'Automated Playwright Test Item',
       description: 'Created by universal playwright test hub',
@@ -54,7 +54,7 @@ test.describe('API: RESTful CRUD Operations & Error Handling', () => {
     console.log(`[INFO] POST successfully created item with ID: ${createdItemId}`);
   });
 
-  test('PUT/PATCH: Update an existing resource', async ({ request }) => {
+  test('Check updating an existing item on the server', async ({ request }) => {
     const updateData = {
       title: 'Updated Test Item Title',
     };
@@ -73,7 +73,7 @@ test.describe('API: RESTful CRUD Operations & Error Handling', () => {
     console.log(`[INFO] PUT updated resource successfully.`);
   });
 
-  test('DELETE: Remove a resource', async ({ request }) => {
+  test('Check deleting an item from the server', async ({ request }) => {
     const response = await request.delete(`/products/1`);
     expect([200, 204]).toContain(response.status());
 
@@ -82,7 +82,7 @@ test.describe('API: RESTful CRUD Operations & Error Handling', () => {
     console.log(`[INFO] DELETE removed resource successfully.`);
   });
 
-  test('Error Handling: Non-existent resource returns 404 Not Found', async ({ request }) => {
+  test('Check that asking for an item that does not exist gives a missing error', async ({ request }) => {
     const response = await request.get('/products/99999999');
     expect(response.status()).toBe(404);
     console.log(`[INFO] 404 Not Found verified for non-existent resource.`);

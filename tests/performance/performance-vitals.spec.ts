@@ -5,7 +5,7 @@ test.describe('Performance & Core Web Vitals Deep-Dive: Long Tasks, Memory Leaks
     await page.goto('/', { waitUntil: 'domcontentloaded' });
   });
 
-  test('Long Tasks & Main Thread Responsiveness: Evaluates long tasks exceeding 50ms', async ({ page }) => {
+  test('Check that the page responds instantly to clicks without freezing', async ({ page }) => {
     // Collect long tasks via native PerformanceObserver
     const longTasks = await page.evaluate(async () => {
       return new Promise<number[]>((resolve) => {
@@ -41,7 +41,7 @@ test.describe('Performance & Core Web Vitals Deep-Dive: Long Tasks, Memory Leaks
     }
   });
 
-  test('Third-Party vs First-Party Script Weight: Measures script payload distribution', async ({ page }) => {
+  test('Check that background scripts are lightweight and do not slow down the site', async ({ page }) => {
     const scriptsReport = await page.evaluate(() => {
       const entries = window.performance.getEntriesByType('resource') as PerformanceResourceTiming[];
       const host = window.location.hostname;
@@ -89,7 +89,7 @@ test.describe('Performance & Core Web Vitals Deep-Dive: Long Tasks, Memory Leaks
     expect(true).toBeTruthy();
   });
 
-  test('Navigation Timing: Measures DOM Content Loaded and Page Load latency milestones', async ({ page }) => {
+  test('Check how fast the website finishes loading on screen', async ({ page }) => {
     const timings = await page.evaluate(() => {
       const [nav] = window.performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
       if (!nav) return null;
@@ -113,7 +113,7 @@ test.describe('Performance & Core Web Vitals Deep-Dive: Long Tasks, Memory Leaks
     }
   });
 
-  test('Memory Usage: Evaluates JS heap stability under repeated client-side interaction', async ({ page }) => {
+  test('Check that clicking around the website does not cause computer memory leaks', async ({ page }) => {
     const memoryData = await page.evaluate(() => {
       // @ts-ignore - performance.memory is available in Chromium
       const mem = (window.performance as any).memory;

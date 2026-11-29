@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { testConfig } from '../utils/config';
 
 test.describe('Security: HTTP Security Headers Audit', () => {
-  test('Response includes critical security headers', async ({ request }) => {
+  test('Check that the website sends standard security defense headers', async ({ request }) => {
     const response = await request.get('/');
     const headers = response.headers();
 

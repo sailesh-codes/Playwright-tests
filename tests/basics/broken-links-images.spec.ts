@@ -5,7 +5,7 @@ test.describe('Basics: Broken Links and Images Audit', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
   });
 
-  test('All visible images load successfully without broken renders', async ({ page }) => {
+  test('Check that all images load properly without broken image icons', async ({ page }) => {
     // Select all images present in DOM
     const images = page.locator('img');
     const imageCount = await images.count();
@@ -39,7 +39,7 @@ test.describe('Basics: Broken Links and Images Audit', () => {
     expect(brokenImages, `Found broken images: ${brokenImages.join(', ')}`).toHaveLength(0);
   });
 
-  test('Internal navigation links do not return 404 or 500 status', async ({ page, request }) => {
+  test('Check that all clickable links work and do not lead to 404 missing pages', async ({ page, request }) => {
     // Gather all anchor links
     const linkElements = page.locator('a[href]');
     const count = await linkElements.count();

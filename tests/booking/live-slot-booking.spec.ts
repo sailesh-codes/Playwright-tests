@@ -13,7 +13,7 @@ test.describe('Live Slot Booking: Live Location, Real-Time Updation & Reservatio
     await page.goto('/', { waitUntil: 'domcontentloaded' });
   });
 
-  test('Live Location Detection & Coordinates: Audits geolocation API support and location-aware UI', async ({ page }) => {
+  test('Check that live location and current address are detected', async ({ page }) => {
     const geoAnalysis = await page.evaluate(async () => {
       // 1. Verify standard browser Geolocation API
       const hasGeoApi = Boolean(navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === 'function');
@@ -70,7 +70,7 @@ test.describe('Live Slot Booking: Live Location, Real-Time Updation & Reservatio
     expect(geoAnalysis.locationElementsCount > 0 || geoAnalysis.hasLocationKeywords).toBeTruthy();
   });
 
-  test('Location Distance & Proximity Formatting: Validates numerical distance badges and proximity calculations', async ({ page }) => {
+  test('Check that distances to nearby locations are calculated and displayed clearly', async ({ page }) => {
     const distanceMetrics = await page.evaluate(() => {
       const text = document.body.innerText || '';
       // Matches distance notations: e.g., "1.2 km", "850 m", "3.5 miles", "0.4 mi away"
@@ -100,7 +100,7 @@ test.describe('Live Slot Booking: Live Location, Real-Time Updation & Reservatio
     expect(distanceMetrics.allPositive, 'Distances must be non-negative real numbers').toBeTruthy();
   });
 
-  test('Slot Detection & Availability Matrix: Identifies time/bay slots and validates accessibility states', async ({ page }) => {
+  test('Check that booking time slots and availability status are visible', async ({ page }) => {
     const slotAnalysis = await page.evaluate(() => {
       // Find candidate slot buttons, radio chips, or pills
       const slotSelectors = [
@@ -170,7 +170,7 @@ test.describe('Live Slot Booking: Live Location, Real-Time Updation & Reservatio
     expect(slotAnalysis.totalSlots).toBeGreaterThan(0);
   });
 
-  test('Live Slot Selection & UI State Updation: Verifies selection toggle, visual states & action feedback', async ({ page }) => {
+  test('Check that clicking an available slot selects it and updates the booking summary', async ({ page }) => {
     // Locate the first non-disabled slot candidate
     const slotSelector = [
       'button[data-testid*="slot" i]:not([disabled]):not([aria-disabled="true"])',
@@ -216,7 +216,7 @@ test.describe('Live Slot Booking: Live Location, Real-Time Updation & Reservatio
     expect(stateUpdated, 'Clicking an available slot must trigger an active/selected state update').toBeTruthy();
   });
 
-  test('Slot Hold Countdown & Expiration Mechanics: Validates real-time reservation timers', async ({ page }) => {
+  test('Check that slot hold countdown timers tick down accurately', async ({ page }) => {
     // Check if selecting a slot or viewing the page initiates a holding countdown timer
     const timerAnalysis = await page.evaluate(async () => {
       const findTimer = () => {
@@ -250,7 +250,7 @@ test.describe('Live Slot Booking: Live Location, Real-Time Updation & Reservatio
     expect(timerAnalysis.t0).toBeTruthy();
   });
 
-  test('Slot Conflict & Booking Safety: Confirms disabled/booked slots reject click interactions', async ({ page }) => {
+  test('Check that already-booked or full slots cannot be clicked', async ({ page }) => {
     // Find booked or disabled slot
     const disabledSlotSelector = [
       'button[disabled]',

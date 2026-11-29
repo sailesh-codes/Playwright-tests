@@ -8,7 +8,7 @@ test.describe('Visual Regression & Layout Stability: Multi-Viewport Pixel Integr
   ];
 
   viewports.forEach(({ name, width, height }) => {
-    test(`Visual Snapshot: Captures and verifies ${name} layout (${width}x${height})`, async ({ page }) => {
+    test(`Check that the visual layout on ${name} (${width}x${height}) looks consistent`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto('/', { waitUntil: 'networkidle' });
 
@@ -56,7 +56,7 @@ test.describe('Visual Regression & Layout Stability: Multi-Viewport Pixel Integr
     });
   });
 
-  test('Component Visual Stability: Key above-the-fold hero and header components render intact', async ({ page }) => {
+  test('Check that top banner and menu visuals render intact without distortion', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/', { waitUntil: 'networkidle' });
 

@@ -5,7 +5,7 @@ test.describe('User Preferences & Media: Motion, Color Schemes, Contrast & Print
     await page.goto('/', { waitUntil: 'domcontentloaded' });
   });
 
-  test('Reduced Motion: Respects prefers-reduced-motion: reduce by suppressing or disabling continuous animations', async ({ page }) => {
+  test('Check that users who turn off animations get a calm, static view', async ({ page }) => {
     // Emulate user preference for reduced motion
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -82,7 +82,7 @@ test.describe('User Preferences & Media: Motion, Color Schemes, Contrast & Print
     ).toBeTruthy();
   });
 
-  test('Color Scheme Adaptability: Page supports both dark and light color scheme modes', async ({ page }) => {
+  test('Check that the website adapts cleanly to dark mode and light mode', async ({ page }) => {
     // 1. Audit Light Mode
     await page.emulateMedia({ colorScheme: 'light' });
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -121,7 +121,7 @@ test.describe('User Preferences & Media: Motion, Color Schemes, Contrast & Print
     expect(darkThemeData.textColor).not.toBe(darkThemeData.bgColor);
   });
 
-  test('Dark Mode Contrast: Core text elements remain legible in dark mode (WCAG contrast check)', async ({ page }) => {
+  test('Check that text is easy to read against dark backgrounds', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.reload({ waitUntil: 'domcontentloaded' });
 
@@ -197,7 +197,7 @@ test.describe('User Preferences & Media: Motion, Color Schemes, Contrast & Print
     }
   });
 
-  test('Print Media: Print stylesheet suppresses floating modals, fixed docks and interactive overlays', async ({ page }) => {
+  test('Check that printing the page removes popups and produces a clean printout', async ({ page }) => {
     // Emulate print media
     await page.emulateMedia({ media: 'print' });
 
@@ -240,7 +240,7 @@ test.describe('User Preferences & Media: Motion, Color Schemes, Contrast & Print
     expect(true).toBeTruthy();
   });
 
-  test('Forced Colors: Page structure remains intact when forced-colors: active is emulated', async ({ page }) => {
+  test('Check that high-contrast accessibility mode works without breaking text', async ({ page }) => {
     // Emulate Windows High Contrast / Forced Colors mode
     await page.emulateMedia({ forcedColors: 'active' });
     await page.reload({ waitUntil: 'domcontentloaded' });

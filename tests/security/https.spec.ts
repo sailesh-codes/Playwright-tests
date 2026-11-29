@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { testConfig } from '../utils/config';
 
 test.describe('Security: HTTPS & Mixed Content Audit', () => {
-  test('Target URL uses HTTPS protocol in non-local environments', async ({ page }) => {
+  test('Check that the website uses a secure encrypted connection (HTTPS)', async ({ page }) => {
     const url = new URL(testConfig.baseUrl);
     const isLocalhost = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
 
@@ -14,7 +14,7 @@ test.describe('Security: HTTPS & Mixed Content Audit', () => {
     }
   });
 
-  test('Page does not load insecure mixed content (HTTP resources over HTTPS)', async ({ page }) => {
+  test('Check that all images and resources load over secure connections', async ({ page }) => {
     const insecureResources: string[] = [];
 
     // Intercept requests and flag any http:// requests on https:// page

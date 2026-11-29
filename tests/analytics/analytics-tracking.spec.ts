@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Analytics, Pixels & Event Tracking: DataLayer, Ad-Blocker Resilience & Error Traps', () => {
-  test('Analytics & Tag Manager Detection: Audits initialization of telemetry providers', async ({ page }) => {
+  test('Check if website analytics and visitor trackers load properly', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     const analyticsAudit = await page.evaluate(() => {
@@ -41,7 +41,7 @@ test.describe('Analytics, Pixels & Event Tracking: DataLayer, Ad-Blocker Resilie
     expect(true).toBeTruthy();
   });
 
-  test('Ad-Blocker Resilience: Web application functions without crashing when tracker domains are blocked', async ({ page }) => {
+  test('Check that the website still works smoothly when ad-blockers are turned on', async ({ page }) => {
     const uncaughtErrors: string[] = [];
     page.on('pageerror', (err) => {
       uncaughtErrors.push(err.message);
@@ -75,7 +75,7 @@ test.describe('Analytics, Pixels & Event Tracking: DataLayer, Ad-Blocker Resilie
     expect(uncaughtErrors, 'Site should not throw unhandled runtime errors if tracking scripts fail').toHaveLength(0);
   });
 
-  test('DataLayer Event Payload Formatting: Verifies that dataLayer events adhere to valid objects', async ({ page }) => {
+  test('Check that visitor tracking events are structured cleanly', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     const dataLayerValidation = await page.evaluate(() => {

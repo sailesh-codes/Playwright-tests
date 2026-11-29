@@ -16,7 +16,7 @@ const SENSITIVE_PROBES = [
 
 test.describe('Security: Exposed Sensitive Files & Secrets Audit', () => {
   for (const probe of SENSITIVE_PROBES) {
-    test(`Probe: ${probe.path} is not exposed publicly`, async ({ request }) => {
+    test(`Check that sensitive file ${probe.path} is kept private and hidden from the public`, async ({ request }) => {
       const response = await request.get(probe.path).catch(() => null);
 
       if (!response) {

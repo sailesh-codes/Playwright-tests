@@ -10,7 +10,7 @@ async function waitForAnimationsToSettle(page: any) {
 }
 
 test.describe('Frontend: Automated Accessibility & Keyboard Ergonomics', () => {
-  test('Desktop: Page has no automatic WCAG 2.1 A/AA violations', async ({ page }) => {
+  test('Check that the desktop page has no accessibility barriers for disabled users', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await waitForAnimationsToSettle(page);
 
@@ -56,7 +56,7 @@ test.describe('Frontend: Automated Accessibility & Keyboard Ergonomics', () => {
     }
   });
 
-  test('Mobile & Dark Mode: Color contrast & layout accessibility', async ({ page }) => {
+  test('Check that text contrast is easy to read on mobile and dark mode', async ({ page }) => {
     // Mobile viewport + dark mode color scheme
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -75,7 +75,7 @@ test.describe('Frontend: Automated Accessibility & Keyboard Ergonomics', () => {
     ).toHaveLength(0);
   });
 
-  test('Keyboard Navigation: Tab order, visible focus & skip link verification', async ({ page }) => {
+  test('Check that you can navigate the whole page using only the keyboard', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(300);
 

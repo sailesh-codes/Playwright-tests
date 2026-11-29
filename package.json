@@ -31,8 +31,10 @@
     "test:assets": "playwright test tests/assets",
     "test:preferences": "playwright test tests/preferences",
     "test:auth": "playwright test tests/auth",
-    "test:pwa": "playwright test tests/pwa",
-    "test:i18n": "playwright test tests/i18n",
+    "test:app": "playwright test tests/app",
+    "test:pwa": "playwright test tests/app",
+    "test:languages": "playwright test tests/languages",
+    "test:i18n": "playwright test tests/languages",
     "test:ecommerce": "playwright test tests/ecommerce",
     "test:visual": "playwright test tests/visual",
     "test:performance": "playwright test tests/performance",
@@ -44,6 +46,7 @@
     "test:concurrency": "playwright test tests/concurrency",
     "test:realtime": "playwright test tests/realtime",
     "test:booking": "playwright test tests/booking",
+    "test:billing": "playwright test tests/billing",
     "test:all": "playwright test"
   },
   "keywords": [

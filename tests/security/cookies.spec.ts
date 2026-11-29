@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Security: Cookies Security Flags Audit', () => {
-  test('Application cookies enforce Secure, HttpOnly, and SameSite attributes', async ({ page, context }) => {
+  test('Check that saved website cookies are protected with secure privacy settings', async ({ page, context }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     // Retrieve all cookies set by domain

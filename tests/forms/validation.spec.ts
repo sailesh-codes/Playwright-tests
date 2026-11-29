@@ -9,7 +9,7 @@ test.describe('Forms: Client-Side Validation & Input Ergonomics', () => {
     await page.waitForTimeout(400); // Allow dynamic forms/hydration to settle
   });
 
-  test('Required Fields: Submitting empty form triggers validation feedback', async ({ page }) => {
+  test('Check that leaving required fields empty shows a helpful warning', async ({ page }) => {
     // Locate form on page
     const form = page.locator('form').first();
     const hasForm = await form.isVisible().catch(() => false);
@@ -60,7 +60,7 @@ test.describe('Forms: Client-Side Validation & Input Ergonomics', () => {
     }
   });
 
-  test('Input Formatting: Invalid email formats are rejected by validation', async ({ page }) => {
+  test('Check that typing an invalid email address is caught and rejected', async ({ page }) => {
     const emailInput = page.locator('input[type="email"], input[name*="email" i], input[id*="email" i]').first();
     const hasEmail = await emailInput.isVisible().catch(() => false);
 
@@ -82,7 +82,7 @@ test.describe('Forms: Client-Side Validation & Input Ergonomics', () => {
     expect(isFlaggedInvalid, 'Malformed email format must be flagged as invalid by form validation').toBeTruthy();
   });
 
-  test('Accessibility: Interactive form inputs have accessible labels or names', async ({ page }) => {
+  test('Check that form input boxes have clear labels for screen readers', async ({ page }) => {
     const form = page.locator('form').first();
     const hasForm = await form.isVisible().catch(() => false);
 
@@ -130,7 +130,7 @@ test.describe('Forms: Client-Side Validation & Input Ergonomics', () => {
     ).toHaveLength(0);
   });
 
-  test('Submit Buttons: Submit controls are non-empty and accessible', async ({ page }) => {
+  test('Check that submit buttons are visible, clear, and easy to click', async ({ page }) => {
     const form = page.locator('form').first();
     const hasForm = await form.isVisible().catch(() => false);
 

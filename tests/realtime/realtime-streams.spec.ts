@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Real-Time & WebSockets: WebSocket Connections, Reconnection & Server-Sent Events', () => {
-  test('WebSocket & SSE Connection Monitoring: Detects active bidirectional streaming sockets', async ({ page }) => {
+  test('Check if live chat and real-time streaming connections are active', async ({ page }) => {
     const webSockets: { url: string; closed: boolean }[] = [];
     const sseStreams: string[] = [];
 
@@ -43,7 +43,7 @@ test.describe('Real-Time & WebSockets: WebSocket Connections, Reconnection & Ser
     expect(webSockets.length + sseStreams.length).toBeGreaterThan(0);
   });
 
-  test('WebSocket API Support: Confirms browser engine supports standard WebSocket primitives', async ({ page }) => {
+  test('Check that the browser supports real-time live connection features', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     const hasWebSocketApi = await page.evaluate(() => {

@@ -18,7 +18,7 @@ const ROUTES_TO_TEST = (process.env.TEST_ROUTES ? process.env.TEST_ROUTES.split(
 test.describe('Frontend: Responsive Viewport & Overflow Engineering', () => {
   for (const route of ROUTES_TO_TEST) {
     for (const vp of VIEWPORTS) {
-      test(`No unwanted horizontal overflow on ${vp.name} [Route: ${route}]`, async ({ page }) => {
+      test(`Check that the page fits cleanly on ${vp.name} screens without horizontal scrolling [Route: ${route}]`, async ({ page }) => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto(route, { waitUntil: 'domcontentloaded' });
         // Allow layout & web fonts to settle
@@ -64,7 +64,7 @@ test.describe('Frontend: Responsive Viewport & Overflow Engineering', () => {
     }
   }
 
-  test('Mobile viewport provides accessible mobile navigation', async ({ page }) => {
+  test('Check that the mobile navigation menu is easy to open and use', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(300);

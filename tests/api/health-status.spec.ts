@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { testConfig } from '../utils/config';
 
 test.describe('API: Health & Endpoint Availability', () => {
-  test('API root / test endpoint is healthy and returns 200 OK', async ({ request }) => {
+  test('Check that the API server is online and responds quickly', async ({ request }) => {
     const startTime = Date.now();
     
     // Test either /health, /test, or root endpoint depending on target
@@ -28,7 +28,7 @@ test.describe('API: Health & Endpoint Availability', () => {
     ).toBeTruthy();
   });
 
-  test('API response conforms to valid JSON structure', async ({ request }) => {
+  test('Check that API answers with clean, valid data', async ({ request }) => {
     // Queries products/items or health check
     const response = await request.get('/products?limit=1').catch(async () => {
       return await request.get('/');

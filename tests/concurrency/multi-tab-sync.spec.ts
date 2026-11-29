@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Multi-Tab, Concurrency & State Sync: Cross-Tab Storage, BroadcastChannel & Sessions', () => {
-  test('Multi-Tab State Concurrency: Multiple tabs in same browser context operate without state corruption', async ({ context }) => {
+  test('Check that opening the site in multiple browser tabs works without glitches', async ({ context }) => {
     // Open Tab 1
     const page1 = await context.newPage();
     await page1.goto('/', { waitUntil: 'domcontentloaded' });
@@ -27,7 +27,7 @@ test.describe('Multi-Tab, Concurrency & State Sync: Cross-Tab Storage, Broadcast
     await page1.close();
   });
 
-  test('Cross-Tab Storage Event Propagation: LocalStorage state updates propagate across tabs', async ({ context }) => {
+  test('Check that changes in one tab immediately update other open tabs', async ({ context }) => {
     const page1 = await context.newPage();
     const page2 = await context.newPage();
 
@@ -64,7 +64,7 @@ test.describe('Multi-Tab, Concurrency & State Sync: Cross-Tab Storage, Broadcast
     await page2.close();
   });
 
-  test('BroadcastChannel Support: Verifies browser capability for zero-latency multi-tab messaging', async ({ page }) => {
+  test('Check that browser instant tab-to-tab messaging is supported', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     const hasBroadcastChannel = await page.evaluate(() => {

@@ -5,7 +5,7 @@ test.describe('Search, Filtering & URL State: Debouncing, Empty Results & Query 
     await page.goto('/', { waitUntil: 'domcontentloaded' });
   });
 
-  test('Search Interface Detection: Locates search inputs and validates accessibility attributes', async ({ page }) => {
+  test('Check that the search box is easy to find and labeled clearly', async ({ page }) => {
     const searchInputs = await page.evaluate(() => {
       const inputs = Array.from(document.querySelectorAll(
         'input[type="search"], input[name*="search" i], input[placeholder*="search" i], input[aria-label*="search" i], button[aria-label*="search" i]'
@@ -33,7 +33,7 @@ test.describe('Search, Filtering & URL State: Debouncing, Empty Results & Query 
     expect(searchInputs.length).toBeGreaterThan(0);
   });
 
-  test('Rapid Typing & Search Input Stability: Rapid typing does not trigger client-side runtime errors', async ({ page }) => {
+  test('Check that typing fast into the search box does not freeze or break the page', async ({ page }) => {
     const searchLocator = page.locator(
       'input[type="search"], input[name*="search" i], input[placeholder*="search" i], input[aria-label*="search" i]'
     ).first();
@@ -56,7 +56,7 @@ test.describe('Search, Filtering & URL State: Debouncing, Empty Results & Query 
     console.log('[INFO] Rapid typing test passed without runtime errors.');
   });
 
-  test('URL Query Parameter Integrity: Query params preserve state without corrupting page layout', async ({ page }) => {
+  test('Check that search results stay synced with the website address', async ({ page }) => {
     // Visit page with simulated query parameters
     const response = await page.goto('/?search=qa&filter=all', { waitUntil: 'domcontentloaded' });
     expect(response?.status()).toBeLessThan(400);

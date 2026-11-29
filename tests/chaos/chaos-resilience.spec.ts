@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Chaos & Network Degradation: Throttling, 5xx Error Boundaries & Request Aborts', () => {
-  test('Slow Network Throttling: Page renders successfully under high-latency network conditions', async ({ page, context }) => {
+  test('Check that the website still loads when the user has very slow internet', async ({ page, context }) => {
     // Connect to CDP session to throttle network to Slow 3G if Chromium
     try {
       const client = await context.newCDPSession(page);
@@ -23,7 +23,7 @@ test.describe('Chaos & Network Degradation: Throttling, 5xx Error Boundaries & R
     expect(hasContent, 'Page must render visible content even under degraded network latency').toBeTruthy();
   });
 
-  test('Server 500 Error Boundary: Application renders user-friendly error UI when API routes return 500', async ({ page }) => {
+  test('Check that server errors display a friendly error message instead of a blank screen', async ({ page }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', (e) => pageErrors.push(e.message));
 
@@ -45,7 +45,7 @@ test.describe('Chaos & Network Degradation: Throttling, 5xx Error Boundaries & R
     console.log('[INFO] Chaos 500 test passed: App handled mocked 500 API responses gracefully.');
   });
 
-  test('Asset Abort Resilience: Page layout structure survives if non-critical external assets fail to load', async ({ page }) => {
+  test('Check that the page layout stays intact even if some external files fail to load', async ({ page }) => {
     // Randomly abort 50% of external image and font assets
     await page.route(/\.(png|jpe?g|woff2?|svg)(\?.*)?$/i, (route) => {
       if (Math.random() > 0.5) {

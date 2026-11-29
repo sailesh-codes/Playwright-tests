@@ -5,7 +5,7 @@ test.describe('File Uploads & Downloads: Input Validation, Accept Restrictions &
     await page.goto('/', { waitUntil: 'domcontentloaded' });
   });
 
-  test('File Input Detection: Scans for file upload inputs and audits accept attributes', async ({ page }) => {
+  test('Check that file upload buttons clearly state which file types are allowed', async ({ page }) => {
     const fileInputs = await page.evaluate(() => {
       const inputs = Array.from(document.querySelectorAll('input[type="file"]'));
       return inputs.map((inp) => ({
@@ -31,7 +31,7 @@ test.describe('File Uploads & Downloads: Input Validation, Accept Restrictions &
     expect(fileInputs.length).toBeGreaterThan(0);
   });
 
-  test('Download Triggers: Audits presence of file download attributes and export links', async ({ page }) => {
+  test('Check that file download and export links start downloads properly', async ({ page }) => {
     const downloadElements = await page.evaluate(() => {
       const anchors = Array.from(document.querySelectorAll('a[download], a[href*=".pdf" i], a[href*=".csv" i], a[href*=".zip" i]'));
       return anchors.map((a) => ({
@@ -56,7 +56,7 @@ test.describe('File Uploads & Downloads: Input Validation, Accept Restrictions &
     }
   });
 
-  test('Drag and Drop Zone Accessibility: Inspects upload dropzone elements', async ({ page }) => {
+  test('Check that drag-and-drop file upload areas are easy to see and use', async ({ page }) => {
     const dropzones = await page.evaluate(() => {
       const zones = Array.from(document.querySelectorAll('[data-testid*="dropzone" i], [class*="dropzone" i], [id*="dropzone" i]'));
       return zones.map((z) => ({

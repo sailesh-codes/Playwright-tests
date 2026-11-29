@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Basics: Console Errors & Unhandled Exceptions', () => {
-  test('Page loads without unhandled JavaScript exceptions or console errors', async ({ page }) => {
+  test('Check that the page opens smoothly without background code errors', async ({ page }) => {
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
 

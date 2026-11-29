@@ -5,7 +5,7 @@ test.describe('E-Commerce Core Funnel: Storefront Detection, Pricing, Cart & Che
     await page.goto('/', { waitUntil: 'domcontentloaded' });
   });
 
-  test('Storefront Detection: Evaluates whether the target site operates as an e-commerce storefront', async ({ page }) => {
+  test('Check whether the website is an online store with products to buy', async ({ page }) => {
     const storefrontMetrics = await page.evaluate(() => {
       const text = document.body.innerText || '';
       const html = document.body.innerHTML || '';
@@ -49,7 +49,7 @@ test.describe('E-Commerce Core Funnel: Storefront Detection, Pricing, Cart & Che
     expect(storefrontMetrics.isStorefront).toBeTruthy();
   });
 
-  test('Cart Interaction & State: Cart triggers are accessible and possess proper accessible labels', async ({ page }) => {
+  test('Check that the shopping cart button is easy to find and click', async ({ page }) => {
     const cartButton = page.locator('button[aria-label*="cart" i], a[aria-label*="cart" i], a[href*="cart" i], [data-testid*="cart" i]').first();
     const hasCart = await cartButton.count().then((c) => c > 0);
 
@@ -70,7 +70,7 @@ test.describe('E-Commerce Core Funnel: Storefront Detection, Pricing, Cart & Che
     expect(hasAccessibleName, 'Cart trigger button must provide an accessible name for screen readers').toBeTruthy();
   });
 
-  test('Product Pricing & Currency Display: Formatted prices adhere to valid numerical standards', async ({ page }) => {
+  test('Check that item prices display clearly with proper currency symbols', async ({ page }) => {
     const priceAnalysis = await page.evaluate(() => {
       const text = document.body.innerText || '';
       // Regex matching common price strings: $19.99, €49, £12.50, ₹1,499.00
@@ -93,7 +93,7 @@ test.describe('E-Commerce Core Funnel: Storefront Detection, Pricing, Cart & Che
     expect(priceAnalysis.count).toBeGreaterThan(0);
   });
 
-  test('Checkout Link Security: All checkout and purchase links enforce HTTPS encryption', async ({ page }) => {
+  test('Check that checkout and payment links use secure encrypted connections', async ({ page }) => {
     const checkoutLinks = await page.evaluate(() => {
       const links = Array.from(document.querySelectorAll('a[href]'));
       const checkoutHrefs: string[] = [];

@@ -7,7 +7,7 @@ test.describe('Auth & Route Protection: Access Control, Session Security & Login
     .map((r) => r.trim())
     .filter(Boolean);
 
-  test('Route Protection: Unauthenticated access to protected routes redirects to login or gates with 401/403', async ({ page }) => {
+  test('Check that private pages require logging in and cannot be opened by anyone', async ({ page }) => {
     let testedCount = 0;
     const gatedResults: { route: string; outcome: string; redirectedTo?: string }[] = [];
 
@@ -71,7 +71,7 @@ test.describe('Auth & Route Protection: Access Control, Session Security & Login
     }
   });
 
-  test('Auth Form Elements: Login and authentication interfaces employ secure masking and autocomplete', async ({ page }) => {
+  test('Check that password boxes hide typed characters and use secure autocomplete', async ({ page }) => {
     // Check if login/auth form exists on current page or /login
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
@@ -119,7 +119,7 @@ test.describe('Auth & Route Protection: Access Control, Session Security & Login
     expect(formMethod, 'Authentication forms must never submit credentials via HTTP GET').not.toBe('GET');
   });
 
-  test('Session Token Security: Sensitive credentials and bearer tokens are not exposed in query strings', async ({ page }) => {
+  test('Check that login tokens and secrets are never exposed in the website address', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     const leakCheck = await page.evaluate(() => {

@@ -12,7 +12,7 @@ const MAX_DOM_MS = Number(process.env.PERF_DOM_BUDGET_MS) || (isProduction ? 500
 const MAX_CLS_SCORE = Number(process.env.PERF_MAX_CLS) || 0.25; // 0.1 is Google Good, 0.25 is Needs Improvement threshold
 
 test.describe('Frontend: Navigation & Core Web Vitals (CLS/LCP)', () => {
-  test('SPA Internal Navigation: Routes cleanly without unhandled runtime exceptions', async ({ page }) => {
+  test('Check that clicking between pages works smoothly without page crashes', async ({ page }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
@@ -65,7 +65,7 @@ test.describe('Frontend: Navigation & Core Web Vitals (CLS/LCP)', () => {
     }
   });
 
-  test('Browser History: Back and forward state navigation works cleanly', async ({ page }) => {
+  test('Check that the browser back and forward buttons work as expected', async ({ page }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
@@ -96,7 +96,7 @@ test.describe('Frontend: Navigation & Core Web Vitals (CLS/LCP)', () => {
     }
   });
 
-  test('Page Load Budget: Navigation timing adheres to environment budget', async ({ page }) => {
+  test('Check that pages load within a reasonable time limit', async ({ page }) => {
     const startTime = Date.now();
     await page.goto('/', { waitUntil: 'load' });
     const duration = Date.now() - startTime;
@@ -119,7 +119,7 @@ test.describe('Frontend: Navigation & Core Web Vitals (CLS/LCP)', () => {
     }
   });
 
-  test('Core Web Vitals: Cumulative Layout Shift (CLS) is within acceptable threshold', async ({ page }) => {
+  test('Check that page elements do not unexpectedly shift around while reading', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     // Measure Cumulative Layout Shift via native PerformanceObserver

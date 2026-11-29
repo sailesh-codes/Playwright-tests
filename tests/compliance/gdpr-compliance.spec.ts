@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Privacy, GDPR & Consent Compliance: Cookies, Consent Banners & Legal Policies', () => {
-  test('Pre-Consent Cookie Audit: Evaluates tracking and marketing cookies prior to explicit consent', async ({ page, context }) => {
+  test('Check that tracking cookies are not saved before the user agrees', async ({ page, context }) => {
     // Clear cookies to simulate a brand-new first-time visitor
     await context.clearCookies();
     await page.goto('/', { waitUntil: 'networkidle' });
@@ -33,7 +33,7 @@ test.describe('Privacy, GDPR & Consent Compliance: Cookies, Consent Banners & Le
     }
   });
 
-  test('Consent Banner & CMP Detection: Detects cookie consent dialogs or privacy managers', async ({ page, context }) => {
+  test('Check that a cookie consent banner or privacy choice dialog appears', async ({ page, context }) => {
     await context.clearCookies();
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
@@ -67,7 +67,7 @@ test.describe('Privacy, GDPR & Consent Compliance: Cookies, Consent Banners & Le
     expect(true).toBeTruthy();
   });
 
-  test('Legal Policy Links: Privacy Policy and Terms of Service links exist and are accessible', async ({ page, request }) => {
+  test('Check that Privacy Policy and Terms of Service links work and are easy to find', async ({ page, request }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     const policyLinks = await page.evaluate(() => {
@@ -117,7 +117,7 @@ test.describe('Privacy, GDPR & Consent Compliance: Cookies, Consent Banners & Le
     }
   });
 
-  test('Global Privacy Control (GPC): Emulates Do Not Track and GPC privacy headers', async ({ page }) => {
+  test('Check that the website respects Do Not Track and privacy signals', async ({ page }) => {
     // Set Sec-GPC and DNT headers
     await page.setExtraHTTPHeaders({
       'Sec-GPC': '1',

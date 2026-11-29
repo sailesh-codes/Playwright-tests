@@ -5,7 +5,7 @@ test.describe('SEO & Social Graph: Search Engine & Social Media Optimization', (
     await page.goto('/', { waitUntil: 'domcontentloaded' });
   });
 
-  test('Heading Hierarchy: Page possesses exactly one primary <h1> heading', async ({ page }) => {
+  test('Check that the page has one main headline for clear structure', async ({ page }) => {
     const h1Headings = await page.evaluate(() =>
       Array.from(document.querySelectorAll('h1')).map(h => (h.textContent || '').trim())
     );
@@ -26,7 +26,7 @@ test.describe('SEO & Social Graph: Search Engine & Social Media Optimization', (
     expect(h1Count, `SEO best practice: Page should ideally have 1 <h1> tag (Found: ${h1Count})`).toBeLessThanOrEqual(2);
   });
 
-  test('Document Language: Root <html> element defines a valid lang attribute', async ({ page }) => {
+  test('Check that the page declares what language it is in', async ({ page }) => {
     const htmlLang = await page.evaluate(() => document.documentElement.getAttribute('lang'));
     console.log(`[INFO] HTML lang: "${htmlLang || 'MISSING'}"`);
 
@@ -34,7 +34,7 @@ test.describe('SEO & Social Graph: Search Engine & Social Media Optimization', (
     expect(htmlLang?.trim().length).toBeGreaterThan(0);
   });
 
-  test('Canonical URL: Valid canonical link tag is present and properly formatted', async ({ page }) => {
+  test('Check that the official main link for this page is specified', async ({ page }) => {
     const canonicalHref = await page.evaluate(() => {
       return document.querySelector('link[rel="canonical"]')?.getAttribute('href') || null;
     });
@@ -51,7 +51,7 @@ test.describe('SEO & Social Graph: Search Engine & Social Media Optimization', (
     }
   });
 
-  test('Social Graph: OpenGraph (Facebook/LinkedIn) and Twitter card meta tags', async ({ page }) => {
+  test('Check that image and title preview cards show when shared on social media', async ({ page }) => {
     const metaData = await page.evaluate(() => {
       const getMeta = (selector: string) => document.querySelector(selector)?.getAttribute('content') || null;
       return {
@@ -94,7 +94,7 @@ test.describe('SEO & Social Graph: Search Engine & Social Media Optimization', (
     }
   });
 
-  test('Favicon: Browser icon link is declared and reachable', async ({ page, request }) => {
+  test('Check that the website icon appears in the browser tab', async ({ page, request }) => {
     const faviconHref = await page.evaluate(() => {
       const el = document.querySelector('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]');
       return el?.getAttribute('href') || null;
@@ -132,7 +132,7 @@ test.describe('SEO & Social Graph: Search Engine & Social Media Optimization', (
     }
   });
 
-  test('Structured Data: JSON-LD schemas are valid and parseable', async ({ page }) => {
+  test('Check that structured search information is formatted correctly', async ({ page }) => {
     const jsonLdContents = await page.evaluate(() => {
       const scripts = document.querySelectorAll('script[type="application/ld+json"]');
       return Array.from(scripts).map(s => s.textContent || '');
@@ -160,7 +160,7 @@ test.describe('SEO & Social Graph: Search Engine & Social Media Optimization', (
     expect(invalidBlocks, `JSON-LD structured data contains parsing errors: ${invalidBlocks.join('; ')}`).toHaveLength(0);
   });
 
-  test('Crawlers: robots.txt file is accessible or returns valid status', async ({ request }) => {
+  test('Check that search engine instructions file (robots.txt) is accessible', async ({ request }) => {
     const robotsResponse = await request.get('/robots.txt', { timeout: 8000 }).catch(() => null);
 
     if (robotsResponse) {
@@ -178,7 +178,7 @@ test.describe('SEO & Social Graph: Search Engine & Social Media Optimization', (
     }
   });
 
-  test('Crawlers: sitemap.xml file is accessible or returns valid XML structure', async ({ request }) => {
+  test('Check that website map (sitemap.xml) is available for search engines', async ({ request }) => {
     const sitemapResponse = await request.get('/sitemap.xml', { timeout: 8000 }).catch(() => null);
 
     if (sitemapResponse) {
