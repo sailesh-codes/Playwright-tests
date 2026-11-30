@@ -38,6 +38,7 @@
     "test:ecommerce": "playwright test tests/ecommerce",
     "test:visual": "playwright test tests/visual",
     "test:performance": "playwright test tests/performance",
+    "test:loading": "playwright test tests/loading",
     "test:compliance": "playwright test tests/compliance",
     "test:analytics": "playwright test tests/analytics",
     "test:chaos": "playwright test tests/chaos",

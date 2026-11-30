@@ -65,6 +65,7 @@ ${c.bold}AUDIT SUITES${c.reset}
   ${c.yellow}ecommerce${c.reset}          Storefront detection, cart accessibility, HTTPS checkout
   ${c.yellow}visual${c.reset}             Multi-viewport visual baseline regression & pixel stability
   ${c.yellow}performance${c.reset}        Long tasks (>50ms), JS heap memory, third-party bloat
+  ${c.yellow}loading${c.reset}            Site-wide multi-page load time benchmark & speed overview
   ${c.yellow}compliance${c.reset}         GDPR pre-consent cookie check, privacy & terms links
   ${c.yellow}analytics${c.reset}          DataLayer event validation & ad-blocker crash prevention
   ${c.yellow}chaos${c.reset}              Slow 3G throttling, 500 error boundary fallbacks
@@ -141,6 +142,7 @@ if (command === 'list' || command === 'ls' || command === 'list-tests') {
     { id: 'ecommerce', cat: 'E-Commerce Funnel', focus: 'Storefront signals, cart & HTTPS pay', keys: 'prices, cart, pay' },
     { id: 'visual', cat: 'Visual Regression', focus: 'Multi-viewport screenshots & masks', keys: 'desktop, mobile' },
     { id: 'performance', cat: 'Performance & Vitals', focus: 'Long tasks (>50ms), heap & script bloat', keys: 'long tasks, heap' },
+    { id: 'loading', cat: 'Page Load & Speed', focus: 'Multi-page load time overview & budget', keys: 'load, ttfb, speed' },
     { id: 'compliance', cat: 'GDPR & Privacy', focus: 'Pre-consent cookies, CMP & legal links', keys: 'cookies, consent' },
     { id: 'analytics', cat: 'Analytics & Events', focus: 'DataLayer validation & ad-block safety', keys: 'dataLayer, ad-block' },
     { id: 'chaos', cat: 'Chaos & Resilience', focus: 'Slow 3G, 500 error boundary & aborts', keys: 'slow 3g, 500 fallback' },
@@ -219,6 +221,7 @@ let ui = false;
 let headed = false;
 let autoReport = false;
 let verbose = false;
+let loadBudget = '';
 
 for (let i = 0; i < args.length; i++) {
   const arg = args[i];
@@ -228,6 +231,12 @@ for (let i = 0; i < args.length; i++) {
     testFilter = arg.split('=')[1];
   } else if (arg.startsWith('--grep=')) {
     testFilter = arg.split('=')[1];
+  } else if ((arg === '--load-budget' || arg === '--budget') && args[i + 1]) {
+    loadBudget = args[++i];
+  } else if (arg.startsWith('--load-budget=')) {
+    loadBudget = arg.split('=')[1];
+  } else if (arg.startsWith('--budget=')) {
+    loadBudget = arg.split('=')[1];
   } else if ((arg === '--file' || arg === '-f') && args[i + 1]) {
     fileFilter = args[++i];
   } else if (arg.startsWith('--file=')) {
@@ -315,6 +324,7 @@ const env = {
   ...(strictSecurity ? { STRICT_SECURITY: 'true' } : {}),
   ...(strictA11y ? { STRICT_A11Y: 'true' } : {}),
   ...(verbose ? { VERBOSE: 'true' } : {}),
+  ...(loadBudget ? { LOAD_TIME_BUDGET_MS: loadBudget } : {}),
 };
 
 const playwrightArgs = ['playwright', 'test', '--config=playwright.config.ts'];
@@ -370,6 +380,11 @@ switch (suite) {
     break;
   case 'performance':
     playwrightArgs.push('tests/performance');
+    break;
+  case 'loading':
+  case 'speed':
+  case 'load-time':
+    playwrightArgs.push('tests/loading');
     break;
   case 'compliance':
     playwrightArgs.push('tests/compliance');
