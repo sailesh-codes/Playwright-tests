@@ -1,236 +1,127 @@
-# 🎭 playwright-hub
+# playwright-hub
 
-> **Turnkey Web, API, WCAG Accessibility, Performance, DevSecOps & Visual Quality Audit CLI powered by Playwright.**
+> Fast, turnkey Web & API audit CLI powered by Playwright. Audit accessibility, security headers, performance, loading speed, and UI quality with zero test authoring.
 
-Store all your tests centrally in one place, publish once, and run turnkey audits against **any web application or API** across any computer, environment, or CI/CD pipeline—without writing test scripts in individual child projects.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Node.js Version](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg)](https://nodejs.org)
+[![Playwright](https://img.shields.io/badge/Playwright-v1.50+-45ba4b.svg)](https://playwright.dev)
 
 ---
 
-## ⚡ Instant Run via NPX (Zero Setup!)
+## Quick Start
 
-Anyone on any machine with Node.js can audit any website or API immediately:
+Run an audit against any public or local URL without configuration:
 
 ```bash
-# 1. Run full comprehensive audit across all 13 suites:
+# Run full audit
 npx playwright-hub https://example.com
 
-# 2. Run against a local development server:
+# Audit a local development server
 npx playwright-hub http://localhost:3000
 
-# 3. Always run the latest published version from NPM:
-npx playwright-hub@latest https://example.com
-```
-
----
-
-## 📖 CLI Help & Documentation Commands
-
-You can access help and discover all available audits directly from your terminal:
-
-```bash
-# Display the interactive help and documentation guide:
-npx playwright-hub help
-npx playwright-hub --help
-
-# View the formatted, high-contrast Audit Suites Catalog table:
-npx playwright-hub list
-
-# View the raw Playwright technical spec list:
-npx playwright-hub list --raw
-
-# Install Playwright browser binaries (one-time setup if needed):
-npx playwright-hub install-browsers
-
-# Launch the visual HTML audit report from the latest run:
+# Open the visual HTML audit report
 npx playwright-hub report
-
-# Launch the interactive visual Playwright UI runner:
-npx playwright-hub http://localhost:3000 --ui
 ```
 
 ---
 
-## 📦 Installation Options
-
-### Option 1: Global CLI (Recommended for Developers & QA Engineers)
-Install `playwright-hub` globally to run audits anywhere from any terminal:
-```bash
-npm install -g playwright-hub
-
-# Once installed, run anywhere directly:
-playwright-hub https://example.com
-playwright-hub list
-playwright-hub help
-```
-
-### Option 2: Project Dependency (For Next.js, Vite, React, Vue, Express Repos)
-Install into any existing project as a development dependency:
-```bash
-npm install --save-dev playwright-hub
-```
-
-Add audit scripts to your project's `package.json`:
-```json
-{
-  "scripts": {
-    "audit": "playwright-hub http://localhost:3000",
-    "audit:prod": "playwright-hub https://my-app.com",
-    "audit:security": "playwright-hub https://my-app.com --suite security",
-    "audit:forms": "playwright-hub https://my-app.com --suite forms",
-    "audit:seo": "playwright-hub https://my-app.com --suite seo",
-    "audit:report": "playwright-hub report"
-  }
-}
-```
-
-Now anyone on your team can run:
-```bash
-npm run audit
-```
-
----
-
-## 🎭 Audit Suites Catalog
-
-`playwright-hub` includes **23 specialized audit suites** that evaluate modern web applications across every layer:
-
-| Suite (`--suite`) | Category | Scope & Focus | Verification Keys (`--test`) |
-| :--- | :--- | :--- | :--- |
-| **`basics`** | 🔍 Basics & Health | Title, meta tags, 404 links & console errors | `title`, `viewport`, `broken links`, `console` |
-| **`frontend`** | 🎨 Frontend & WCAG | Responsive reflow (320px–1920px) & WCAG 2.1 AA | `responsive`, `overflow`, `accessibility`, `navigation` |
-| **`api`** | ⚡ API Endpoints | REST health, <2s latency SLA, schema & CRUD | `health`, `json structure`, `CRUD`, `latency` |
-| **`security`** | 🛡️ Security Posture | CSP, HSTS headers, cookies & sensitive file leaks | `headers`, `cookies`, `exposed files`, `https` |
-| **`forms`** | 📝 Form Validation | Required fields, email syntax & accessible labels | `required fields`, `email format`, `submit buttons` |
-| **`seo`** | 🌐 SEO & Social | `<h1>` hierarchy, canonical tags & OpenGraph cards | `heading`, `canonical`, `social graph`, `sitemap` |
-| **`assets`** | 🖼️ Media & Assets | WebP/AVIF adoption, size budget & web fonts | `alt attribute`, `file size budget`, `web fonts` |
-| **`preferences`** | 🌓 User Preferences | Dark/light mode, reduced motion & print media | `reduced motion`, `color scheme`, `contrast`, `print` |
-| **`auth`** | 🔒 Auth & Security | Route gating (401/403/login redirect) & token leaks | `route protection`, `form elements`, `session tokens` |
-| **`app`** | 📱 Mobile App & Offline | Install prompt, app icons & offline mode | `app`, `offline`, `install` |
-| **`languages`** | 🌍 Languages & Locale | Language tags, regional links & RTL layouts | `language`, `links`, `RTL` |
-| **`ecommerce`** | 🛒 E-Commerce Funnel | Storefront signals, cart state & HTTPS checkout | `storefront detection`, `cart interaction`, `pricing` |
-| **`visual`** | 📸 Visual Regression | Multi-viewport screenshot diffs (desktop, tablet, mobile) | `desktop layout`, `tablet layout`, `mobile layout` |
-| **`performance`** | ⚡ Performance & Vitals | Long tasks (>50ms), JS heap memory & script bloat | `long tasks`, `heap`, `scripts` |
-| **`compliance`** | ⚖️ GDPR & Compliance | Pre-consent cookie tracking, CMP & legal links | `cookies`, `consent`, `legal` |
-| **`analytics`** | 📊 Analytics & Events | DataLayer validation, event payload & ad-block safety | `dataLayer`, `ad-block` |
-| **`chaos`** | 🌪️ Chaos & Resilience | Slow 3G throttling, 500 error boundary & asset aborts | `slow 3g`, `500 fallback` |
-| **`files`** | 📁 Files & Uploads | Upload input limits, accept filters & download links | `upload`, `download` |
-| **`search`** | 🔎 Search & Filtering | Input debouncing, empty states & query param sync | `typing`, `query sync` |
-| **`concurrency`** | 🔄 Multi-Tab & Sync | Cross-tab localStorage events & BroadcastChannel | `multi-tab`, `sync` |
-| **`realtime`** | 📡 Real-Time & Streams | WebSocket connection monitoring & SSE streams | `websocket`, `sse` |
-| **`booking`** | 📍 Live Slot Booking | Live geolocation & real-time slot updates | `location`, `slots`, `timers` |
-| **`billing`** | 💳 Billing Security | Payment masking, invoice access & card safety | `payment`, `invoice`, `card` |
-
----
-
-## 🎯 Targeted Audits & Filtering
-
-You can pinpoint specific suites, files, or individual test cases:
+## Core Usage & Common Commands
 
 ```bash
-# Run a single suite:
+# 1. Run a specific audit suite
 npx playwright-hub https://example.com --suite security
 npx playwright-hub https://example.com --suite frontend
-npx playwright-hub https://example.com --suite forms
-npx playwright-hub https://example.com --suite seo
-npx playwright-hub https://example.com --suite assets
-npx playwright-hub https://example.com --suite preferences
-npx playwright-hub https://example.com --suite booking
-npx playwright-hub https://example.com --suite billing
+npx playwright-hub https://example.com --suite loading
 
-# Run a specific test by name (regex grep):
-npx playwright-hub https://example.com --test "cookies"
+# 2. Benchmark multi-page loading speed with a custom budget (in ms)
+npx playwright-hub https://example.com --suite loading --load-budget 3000
+
+# 3. Filter by test name or keyword
 npx playwright-hub https://example.com --test "accessibility"
-npx playwright-hub https://example.com --test "broken links"
-npx playwright-hub https://example.com --test "dark mode"
 
-# Run a specific test spec file:
-npx playwright-hub https://example.com --file "responsive"
-npx playwright-hub https://example.com --file "validation"
+# 4. Launch interactive Playwright UI runner
+npx playwright-hub https://example.com --ui
+
+# 5. List all available suites
+npx playwright-hub list
 ```
 
 ---
 
-## 🛠️ CLI Options & Flags Reference
+## Audit Suites
 
-| Flag / Option | Description | Example |
+`playwright-hub` provides 24 modular audit suites:
+
+| Suite (`--suite`) | Focus Area | Key Checks |
 | :--- | :--- | :--- |
-| `<target-url>` | Primary URL to audit (defaults to `https://playwright.dev`) | `npx playwright-hub https://example.com` |
-| `--suite, -s <name>` | Run only the specified audit suite | `--suite forms` |
-| `--test, -t <name>` | Run tests matching title/name | `--test "cookies"` |
-| `--file, -f <name>` | Run tests in matching spec file | `--file "responsive"` |
-| `--api-url <url>` | Override API endpoint (for dedicated REST testing) | `--api-url https://api.example.com` |
-| `--token <jwt>` | Bearer authentication token for protected routes | `--token eyJhbGci...` |
-| `--strict-security` | Fail test strictly if CSP or HSTS headers are missing | `--strict-security` |
-| `--strict-a11y` | Fail test strictly on any serious accessibility notices | `--strict-a11y` |
-| `--headed` | Run browser in visible window | `--headed` |
-| `--ui` | Open Playwright's interactive visual UI dashboard | `--ui` |
-| `--report` | Automatically open the visual HTML report after completion | `--report` |
-| `--verbose` | Output detailed step-by-step test logs in real time | `--verbose` |
+| `basics` | Sanity & SEO Meta | Title, meta tags, broken links, console errors |
+| `frontend` | Responsive & A11y | 320px–1920px viewports, axe-core WCAG 2.1 AA |
+| `loading` | Multi-Page Speed | Discovers internal routes, measures TTFB, DOM Ready & Full Load |
+| `performance` | Core Web Vitals | Long tasks (>50ms), JS heap memory, script bloat |
+| `api` | REST & Latency | Endpoint health, JSON schema, CRUD operations, <2s SLA |
+| `security` | Headers & Leaks | CSP, HSTS, Secure/HttpOnly cookies, sensitive file exposures |
+| `forms` | Input Validation | Required fields, email regex format, accessible labels |
+| `seo` | Search & Social | `<h1>` hierarchy, canonical URL, OpenGraph & sitemaps |
+| `assets` | Media & Payload | Image size budgets, WebP/AVIF formats, font loading |
+| `preferences` | User Preferences | Dark/light theme, `prefers-reduced-motion`, print CSS |
+| `auth` | Route Gating | 401/403 redirects, login form inputs, token leakage |
+| `app` | PWA & Offline | Manifest icons, install prompt, service worker offline fallback |
+| `languages` | i18n & Locales | `lang` attribute, regional links, RTL stylesheet alignment |
+| `ecommerce` | Storefront & Cart | Cart interactions, pricing displays, secure checkout |
+| `visual` | Layout Regression | Multi-viewport responsive visual snapshot stability |
+| `compliance` | Privacy & Consent | Pre-consent cookie tracking, CMP banners, legal links |
+| `analytics` | Event Tracking | DataLayer payload verification, ad-block crash prevention |
+| `chaos` | Network Faults | Slow 3G throttling, HTTP 500 error boundary recovery |
+| `files` | File Uploads | Input limits, accepted MIME types, download links |
+| `search` | Search Query UI | Input debouncing, empty results state, URL query sync |
+| `concurrency` | State & Storage | Cross-tab localStorage updates, BroadcastChannel sync |
+| `realtime` | Streaming & WS | WebSocket connections, Server-Sent Events (SSE) |
+| `booking` | Dynamic Slots | Geolocation access, live slot reservation timers |
+| `billing` | Payment Safety | Card input masking, invoice access control |
 
 ---
 
-## 📁 Repository & Test Architecture
+## CLI Options
 
-```
-.
-├── bin/
-│   └── cli.js                  # CLI runner, argument parser, spinner & table dashboards
-├── playwright.config.ts        # Unified Playwright engine configuration
-├── package.json                # Dependencies, scripts & NPM metadata
-├── tsconfig.json               # TypeScript configuration
-├── tests/
-│   ├── basics/                 # 🔍 Core sanity, meta tags & 404 links
-│   ├── frontend/               # 🎨 Responsive reflow, axe-core WCAG & navigation
-│   ├── api/                    # ⚡ Browserless HTTP REST tests & latency SLAs
-│   ├── security/               # 🛡️ CSP/HSTS headers, cookies & sensitive file leaks
-│   ├── forms/                  # 📝 Input validation, email syntax & accessible labels
-│   ├── seo/                    # 🌐 <h1> hierarchy, canonical, OpenGraph & sitemaps
-│   ├── assets/                 # 🖼️ WebP/AVIF adoption, size budgets & web fonts
-│   ├── preferences/            # 🌓 Reduced motion, dark/light mode & print CSS
-│   ├── auth/                   # 🔒 Route gating, credential masking & token leaks
-│   ├── app/                    # 📱 Installable mobile app features, full-screen & offline mode (alias: pwa)
-│   ├── languages/              # 🌍 Language tags, regional links & RTL layout (alias: i18n)
-│   ├── ecommerce/              # 🛒 Storefront detection, cart state & HTTPS checkout
-│   ├── visual/                 # 📸 Multi-viewport pixel baselines & dynamic masking
-│   ├── performance/            # ⚡ Long tasks (>50ms), heap memory & script payloads
-│   ├── compliance/             # ⚖️ Pre-consent cookies, CMP dialogs & legal policies
-│   ├── analytics/              # 📊 DataLayer events, telemetry & ad-block safety
-│   ├── chaos/                  # 🌪️ Slow 3G throttling, 500 error boundary & asset aborts
-│   ├── files/                  # 📁 File upload input limits, accept types & downloads
-│   ├── search/                 # 🔎 Input debouncing, empty states & query sync
-│   ├── concurrency/            # 🔄 Multi-tab localStorage events & BroadcastChannel
-│   ├── realtime/               # 📡 WebSocket connection monitoring & SSE streams
-│   ├── booking/                # 📍 Live geolocation, slot updation & reservation hold timers
-│   └── billing/                # 💳 Payment data masking, invoice safety & checkout protection
-└── utils/
-    └── config.ts               # Environment configuration loader
-```
-
----
-
-## ⚙️ Environment Variables Reference
-
-You can configure options in a `.env` file or export them in your shell:
-
-| Variable | Description | Default |
+| Flag | Description | Default |
 | :--- | :--- | :--- |
-| `BASE_URL` / `TARGET_URL` | Target website to audit | `https://playwright.dev` |
+| `<url>` | Target URL to audit | `https://playwright.dev` |
+| `--suite, -s <name>` | Run a single suite | `all` |
+| `--test, -t <query>` | Filter tests by title or keyword | None |
+| `--file, -f <file>` | Filter tests by spec filename | None |
+| `--load-budget <ms>` | Custom budget for loading test | `5000` |
+| `--api-url <url>` | Override base URL for REST API tests | Same as target URL |
+| `--token <jwt>` | Bearer token for authenticated routes | None |
+| `--strict-security` | Fail if CSP or HSTS headers are absent | `false` |
+| `--strict-a11y` | Fail on serious accessibility notices | `false` |
+| `--ui` | Launch Playwright visual UI dashboard | `false` |
+| `--headed` | Run browser in visible window | `false` |
+| `--report` | Automatically open HTML report after run | `false` |
+
+---
+
+## Environment Variables
+
+Configure options via `.env` or environment variables:
+
+| Variable | Purpose | Default |
+| :--- | :--- | :--- |
+| `BASE_URL` / `TARGET_URL` | Primary target website | `https://playwright.dev` |
 | `API_BASE_URL` | Target REST API endpoint | `https://dummyjson.com` |
-| `AUTH_TOKEN` | Bearer token injected into API request headers | None |
-| `MAX_IMAGE_SIZE_KB` | Image payload budget threshold | `750` |
-| `AUTH_PROTECTED_ROUTES` | Comma-separated routes expected to be gated | `/dashboard,/account,/settings,/admin` |
-| `STRICT_SECURITY` | Fails strictly on missing CSP/HSTS if set to `true` | `false` |
-| `STRICT_A11Y` | Fails strictly on serious accessibility violations | `false` |
-| `IGNORE_HTTPS_ERRORS` | Allows self-signed SSL certificates in local dev | `false` |
+| `AUTH_TOKEN` | Bearer token for protected requests | None |
+| `LOAD_TIME_BUDGET_MS` | Max acceptable page load duration (ms) | `5000` |
+| `MAX_AUDIT_PAGES` | Number of internal pages to crawl for speed | `8` |
+| `STRICT_SECURITY` | Strict header enforcement | `false` |
+| `ENV_MODE` | Environment profile (`staging`, `production`) | `staging` |
 
 ---
 
-## 🚀 CI/CD Integration (GitHub Actions)
+## CI/CD Pipeline (GitHub Actions)
 
-Add this workflow to your child project at `.github/workflows/audit.yml` to run automated quality gates on every Pull Request:
+Add this workflow to `.github/workflows/audit.yml` to audit your site on every push or PR:
 
 ```yaml
-name: Automated Web Quality & Security Audit
+name: Quality & Security Audit
 
 on:
   push:
@@ -248,9 +139,9 @@ jobs:
           node-version: 20
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium
-      - name: Run Playwright Hub Audit
-        run: npx playwright-hub@latest https://your-staging-site.com --report
-      - name: Upload HTML Audit Report
+      - name: Run Audit
+        run: npx playwright-hub@latest https://your-site.com
+      - name: Upload Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -261,28 +152,8 @@ jobs:
 
 ---
 
-## 💡 Troubleshooting & FAQ
+## Contributing & License
 
-#### 1. How do I make sure I am running the latest version from NPM?
-Run with the `@latest` tag:
-```bash
-npx playwright-hub@latest <url>
-```
+Contributions are welcome! Please open an issue or pull request for enhancements or bug fixes.
 
-#### 2. What if browser binaries are missing on a fresh machine?
-`playwright-hub` detects missing binaries and downloads Chromium automatically. You can also trigger installation manually:
-```bash
-npx playwright-hub install-browsers
-```
-
-#### 3. How do I test local development servers (`http://localhost:3000`)?
-Start your local dev server first (`npm run dev`), then run:
-```bash
-npx playwright-hub http://localhost:3000
-```
-
----
-
-## 📄 License
-
-MIT © [Sailesh T](https://github.com/saile-sh)
+This project is licensed under the [MIT License](LICENSE).
