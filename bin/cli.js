@@ -80,7 +80,7 @@ ${c.bold}AUDIT SUITES${c.reset}
 ${c.bold}FILTERING OPTIONS${c.reset}
   ${c.cyan}--test, -t <name>${c.reset}   Run only tests matching this title/name ${c.dim}(e.g. -t "cookies")${c.reset}
   ${c.cyan}--file, -f <name>${c.reset}   Run only tests in this spec file ${c.dim}(e.g. -f "responsive")${c.reset}
-  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets | preferences | auth | app | languages | ecommerce | visual | performance | compliance | analytics | chaos | files | search | concurrency | realtime | booking | billing ${c.dim}(default: all)${c.reset}
+  ${c.cyan}--suite, -s <name>${c.reset}  all | basics | frontend | api | security | forms | seo | assets | preferences | auth | app | languages | ecommerce | visual | loading | animations | performance | compliance | analytics | chaos | files | search | concurrency | realtime | booking | billing ${c.dim}(default: all)${c.reset}
 
 ${c.bold}OTHER OPTIONS${c.reset}
   ${c.cyan}--api-url <url>${c.reset}      Dedicated API endpoint ${c.dim}(defaults to target URL)${c.reset}
@@ -189,13 +189,36 @@ ${c.bold}💡 QUICK AUDIT EXAMPLES:${c.reset}
 }
 
 if (command === 'report') {
-  console.log(`\n${c.cyan}Opening latest HTML audit report...${c.reset}`);
-  const report = spawn('npx', ['playwright', 'show-report', 'playwright-report'], {
-    cwd: packageRoot,
+  const cwdReportDir = path.join(process.cwd(), 'playwright-report');
+  const pkgReportDir = path.join(packageRoot, 'playwright-report');
+  const reportDir = fs.existsSync(path.join(cwdReportDir, 'index.html'))
+    ? cwdReportDir
+    : (fs.existsSync(path.join(pkgReportDir, 'index.html')) ? pkgReportDir : null);
+
+  if (!reportDir) {
+    console.error(`\n${c.red}${c.bold}[ERROR] No HTML audit report found.${c.reset}`);
+    console.log(`Run an audit first to generate a report: ${c.green}npx playwright-hub <url>${c.reset}\n`);
+    process.exit(1);
+  }
+
+  console.log(`\n${c.cyan}Opening latest HTML audit report (${reportDir})...${c.reset}`);
+  const playwrightCli = require.resolve('@playwright/test/cli');
+  const report = spawn(process.execPath, [playwrightCli, 'show-report', reportDir], {
+    cwd: path.dirname(reportDir),
     stdio: 'inherit',
-    shell: true,
   });
   report.on('close', (code) => process.exit(code || 0));
+  return;
+}
+
+if (command === 'ui') {
+  console.log(`\n${c.cyan}Launching Playwright visual UI dashboard...${c.reset}`);
+  const playwrightCli = require.resolve('@playwright/test/cli');
+  const uiProc = spawn(process.execPath, [playwrightCli, 'test', '--config=playwright.config.ts', '--ui'], {
+    cwd: packageRoot,
+    stdio: 'inherit',
+  });
+  uiProc.on('close', (code) => process.exit(code || 0));
   return;
 }
 
@@ -453,6 +476,8 @@ const suiteLabels = {
   i18n: 'Languages & Translations',
   ecommerce: 'E-Commerce Core Funnel',
   visual: 'Visual Regression & Layout',
+  loading: 'Site-Wide Page Load Speed',
+  animations: 'Animations & Motion Stability',
   performance: 'Performance & Vitals',
   compliance: 'GDPR & Privacy Compliance',
   analytics: 'Analytics & Tracking',
@@ -519,11 +544,13 @@ runner.on('close', (code) => {
   renderExecutiveSummary(code);
 
   if (autoReport) {
-    spawn('npx', ['playwright', 'show-report', 'playwright-report'], {
+    const reportDir = path.join(packageRoot, 'playwright-report');
+    const playwrightCli = require.resolve('@playwright/test/cli');
+    const report = spawn(process.execPath, [playwrightCli, 'show-report', reportDir], {
       cwd: packageRoot,
       stdio: 'inherit',
-      shell: true,
     });
+    report.on('close', (reportCode) => process.exit(reportCode || code || 0));
   } else {
     process.exit(code || 0);
   }
@@ -535,29 +562,31 @@ function renderExecutiveSummary(exitCode) {
 
   let stats = { expected: 0, unexpected: 0, duration: 0 };
   const categories = {
-    basics: { title: '🔍 Basics & SEO', passed: 0, failed: 0, skipped: 0 },
-    frontend: { title: '🎨 Frontend & WCAG', passed: 0, failed: 0, skipped: 0 },
-    api: { title: '⚡ API Endpoints', passed: 0, failed: 0, skipped: 0 },
-    security: { title: '🛡️ Security Posture', passed: 0, failed: 0, skipped: 0 },
-    forms: { title: '📝 Form Validation', passed: 0, failed: 0, skipped: 0 },
-    seo: { title: '🌐 SEO & Social Graph', passed: 0, failed: 0, skipped: 0 },
-    assets: { title: '🖼️ Media & Asset Health', passed: 0, failed: 0, skipped: 0 },
-    preferences: { title: '🌓 User Preferences & Media', passed: 0, failed: 0, skipped: 0 },
-    auth: { title: '🔒 Auth & Route Protection', passed: 0, failed: 0, skipped: 0 },
-    app: { title: '📱 Mobile App & Offline', passed: 0, failed: 0, skipped: 0 },
-    languages: { title: '🌍 Languages & Locale', passed: 0, failed: 0, skipped: 0 },
-    ecommerce: { title: '🛒 E-Commerce Funnel', passed: 0, failed: 0, skipped: 0 },
-    visual: { title: '📸 Visual Regression', passed: 0, failed: 0, skipped: 0 },
-    performance: { title: '⚡ Performance & Vitals', passed: 0, failed: 0, skipped: 0 },
-    compliance: { title: '⚖️ GDPR & Compliance', passed: 0, failed: 0, skipped: 0 },
-    analytics: { title: '📊 Analytics & Tracking', passed: 0, failed: 0, skipped: 0 },
-    chaos: { title: '🌪️ Chaos & Resilience', passed: 0, failed: 0, skipped: 0 },
-    files: { title: '📁 File Workflows', passed: 0, failed: 0, skipped: 0 },
-    search: { title: '🔎 Search & Filtering', passed: 0, failed: 0, skipped: 0 },
-    concurrency: { title: '🔄 Multi-Tab & Sync', passed: 0, failed: 0, skipped: 0 },
-    realtime: { title: '📡 Real-Time & Streams', passed: 0, failed: 0, skipped: 0 },
-    booking: { title: '📍 Live Slot Booking', passed: 0, failed: 0, skipped: 0 },
-    billing: { title: '💳 Billing Security', passed: 0, failed: 0, skipped: 0 },
+    basics: { title: '🔍 Basics & SEO', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    frontend: { title: '🎨 Frontend & WCAG', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    api: { title: '⚡ API Endpoints', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    security: { title: '🛡️ Security Posture', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    forms: { title: '📝 Form Validation', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    seo: { title: '🌐 SEO & Social Graph', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    assets: { title: '🖼️ Media & Asset Health', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    preferences: { title: '🌓 User Preferences & Media', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    auth: { title: '🔒 Auth & Route Protection', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    app: { title: '📱 Mobile App & Offline', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    languages: { title: '🌍 Languages & Locale', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    ecommerce: { title: '🛒 E-Commerce Funnel', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    visual: { title: '📸 Visual Regression', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    loading: { title: '⏱️ Page Load Speed', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    animations: { title: '🎬 Animations & Motion', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    performance: { title: '⚡ Performance & Vitals', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    compliance: { title: '⚖️ GDPR & Compliance', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    analytics: { title: '📊 Analytics & Tracking', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    chaos: { title: '🌪️ Chaos & Resilience', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    files: { title: '📁 File Workflows', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    search: { title: '🔎 Search & Filtering', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    concurrency: { title: '🔄 Multi-Tab & Sync', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    realtime: { title: '📡 Real-Time & Streams', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    booking: { title: '📍 Live Slot Booking', passed: 0, failed: 0, skipped: 0, failedTests: [] },
+    billing: { title: '💳 Billing Security', passed: 0, failed: 0, skipped: 0, failedTests: [] },
   };
 
   if (fs.existsSync(reportJsonPath)) {
@@ -583,6 +612,8 @@ function renderExecutiveSummary(exitCode) {
           else if (file.includes('languages') || file.includes('i18n')) catKey = 'languages';
           else if (file.includes('ecommerce')) catKey = 'ecommerce';
           else if (file.includes('visual')) catKey = 'visual';
+          else if (file.includes('loading')) catKey = 'loading';
+          else if (file.includes('animations')) catKey = 'animations';
           else if (file.includes('performance')) catKey = 'performance';
           else if (file.includes('compliance')) catKey = 'compliance';
           else if (file.includes('analytics')) catKey = 'analytics';
@@ -613,6 +644,33 @@ function renderExecutiveSummary(exitCode) {
           cat.passed++;
         } else {
           cat.failed++;
+          let reason = '';
+          const evidence = [];
+          if (spec.tests && spec.tests.length > 0) {
+            for (const t of spec.tests) {
+              const lastResult = t.results && t.results[t.results.length - 1];
+              const rawMsg = lastResult?.error?.message || lastResult?.errors?.[0]?.message || '';
+              if (rawMsg && !reason) {
+                const cleanMsg = rawMsg.replace(/\x1b\[[0-9;]*m/g, '');
+                const firstLine = cleanMsg.split(/\r?\n/).map((l) => l.trim()).find(Boolean) || '';
+                reason = firstLine.replace(/^Error:\s*/i, '');
+              }
+              if (Array.isArray(lastResult?.stdout)) {
+                for (const entry of lastResult.stdout) {
+                  const text = (entry?.text || '').replace(/\x1b\[[0-9;]*m/g, '').trim();
+                  if (!text) continue;
+                  for (const line of text.split(/\r?\n/)) {
+                    const cleanLine = line.trim();
+                    if (/\[(WARNING|ERROR|.*WARNING|.*NOTICE)\]/i.test(cleanLine) && evidence.length < 3) {
+                      evidence.push(cleanLine);
+                    }
+                  }
+                }
+              }
+              if (reason) break;
+            }
+          }
+          cat.failedTests.push({ title: spec.title || 'Unnamed test', reason, evidence });
         }
       }
     }
@@ -668,7 +726,111 @@ ${c.cyan}┌${'─'.repeat(totalInner)}┐
   const summaryBottom = `│ Status : ${statusColor}${c.bold}${statusText}${c.reset}  ${c.dim}|${c.reset}  Duration: ${c.bold}${durationSec}s${c.reset}`;
   console.log(summaryBottom);
   console.log(`${c.cyan}└${'─'.repeat(totalInner)}┘${c.reset}
+`);
 
-${c.dim}💡 Run '${c.reset}${c.green}npx playwright-hub report${c.reset}${c.dim}' to launch the interactive visual HTML report.${c.reset}
+  const remediationTips = {
+    basics: 'Fix broken links/images (404s), ensure <title> and meta description exist, and resolve console errors.',
+    frontend: 'Fix horizontal overflow on mobile (320px–375px), add missing ARIA labels/contrast, and check WCAG 2.1 AA.',
+    api: 'Ensure endpoints return 2xx with valid JSON schemas and respond within the 2000ms SLA.',
+    security: 'Add Content-Security-Policy, Strict-Transport-Security (HSTS), X-Content-Type-Options, and HttpOnly/Secure cookie flags.',
+    forms: 'Add accessible <label> elements, proper input types (email/tel), and client-side validation messages.',
+    seo: 'Use a single <h1> per page, add canonical <link> and OpenGraph/Twitter meta tags, and expose sitemap.xml.',
+    assets: 'Compress oversized images (use WebP/AVIF), add alt attributes, and set explicit width/height to prevent CLS.',
+    preferences: 'Respect @media (prefers-reduced-motion: reduce) and verify contrast in both light and dark color schemes.',
+    auth: 'Gate protected routes (401/403/redirect) and avoid exposing session tokens in URLs or public storage.',
+    app: 'Provide a valid web app manifest, icons, and offline fallback via Service Worker.',
+    languages: 'Set a valid <html lang="..."> attribute and ensure RTL/localized routes render cleanly.',
+    ecommerce: 'Ensure cart actions work, prices are clearly formatted, and checkout uses HTTPS.',
+    visual: 'Review visual diffs in the HTML report and mask dynamic timestamps/ads if needed.',
+    loading: 'Reduce TTFB (enable CDN/caching), defer non-critical JS, or adjust budget via --load-budget <ms>.',
+    animations: 'Animate only GPU-composited properties (transform, opacity), ensure scroll reveals reach opacity: 1, and avoid blocking overlays.',
+    performance: 'Break up long tasks (>50ms), trim heavy third-party scripts, and monitor JS heap memory.',
+    compliance: 'Avoid setting tracking cookies before user consent and ensure Privacy/Terms links are visible.',
+    analytics: 'Guard analytics/dataLayer calls so ad-blockers do not throw uncaught runtime errors.',
+    chaos: 'Add error boundaries/fallbacks for 500 responses and handle slow 3G/aborted requests gracefully.',
+    files: 'Validate file upload accept attributes/size limits and ensure download links return valid files.',
+    search: 'Debounce search inputs, handle empty states cleanly, and sync query params with the URL.',
+    concurrency: 'Use storage events or BroadcastChannel to keep state synchronized across browser tabs.',
+    realtime: 'Handle WebSocket/SSE disconnects with automatic reconnect and backoff.',
+    booking: 'Ensure geolocation prompts, slot availability updates, and hold timers handle edge cases.',
+    billing: 'Mask sensitive card inputs, enforce HTTPS, and protect invoice/billing endpoints.',
+  };
+
+  const getSpecificFix = (title, reason, categoryKey) => {
+    const text = `${title} ${reason}`.toLowerCase();
+    if (text.includes('fps') || text.includes('frame rate') || text.includes('stall')) {
+      return 'Find the scroll/animation handlers causing main-thread work, move animations to CSS transform/opacity with will-change: transform, and debounce or throttle scroll listeners.';
+    }
+    if (text.includes('layout-thrashing') || text.includes('layout properties') || text.includes('gpu-composited')) {
+      return 'Locate the CSS/JS animations mutating top, left, width, height, margin, or padding and rewrite them to animate transform (translate/scale) and opacity instead.';
+    }
+    if (text.includes('opacity: 0') || text.includes('stuck') || text.includes('scroll-triggered')) {
+      return 'Fix the IntersectionObserver / ScrollTrigger reveal logic so elements reliably transition to opacity: 1 when scrolled into view, with a fallback if reduced-motion is enabled.';
+    }
+    if (text.includes('blocking') || text.includes('overlapping layers') || text.includes('overlay')) {
+      return 'Find the overlapping animated/overlay element and add pointer-events: none (or display: none / visibility: hidden once the intro animation completes) so interactive links and buttons are clickable.';
+    }
+    if (text.includes('heap') || text.includes('memory')) {
+      return 'Audit requestAnimationFrame loops, WebGL contexts, and scroll/resize listeners to ensure they are canceled and disposed on component unmount.';
+    }
+    if (text.includes('security') && text.includes('header')) {
+      return 'Update the app/server/CDN response headers configuration (e.g. next.config.js headers, Express helmet, or Nginx/Vercel config) to resolve the missing header(s) reported above.';
+    }
+    if (text.includes('cookie')) {
+      return 'Update cookie creation options in auth/session middleware so cookies include HttpOnly, Secure, and SameSite=Lax (or Strict).';
+    }
+    if (text.includes('exposed') || text.includes('.env') || text.includes('.git')) {
+      return 'Configure web server/static hosting rules to deny public access (return 403/404) to sensitive files like .env, .git, and backup files.';
+    }
+    if (text.includes('https') || text.includes('mixed content')) {
+      return 'Enforce HTTP-to-HTTPS redirection and replace any hardcoded http:// asset or API URLs with https://.';
+    }
+    if (text.includes('overflow') || text.includes('responsive') || text.includes('viewport')) {
+      return 'Inspect elements wider than the mobile viewport (320px–375px), apply max-width: 100%, responsive flex/grid wrapping, and overflow-x: clip on the root container.';
+    }
+    if (text.includes('wcag') || text.includes('accessibility') || text.includes('axe') || text.includes('contrast')) {
+      return 'Fix the reported WCAG violations in the affected components (ensure >= 4.5:1 text contrast, add missing alt/aria-label attributes, and use semantic landmarks/headings).';
+    }
+    if (text.includes('broken link') || text.includes('404')) {
+      return 'Locate and fix or remove the broken href/src URLs returning 4xx/5xx responses.';
+    }
+    if (text.includes('load budget') || text.includes('load time') || text.includes('ttfb') || text.includes('dom content loaded')) {
+      return 'Optimize the slow route(s): reduce TTFB via caching/CDN, code-split or defer non-critical JS, and compress render-blocking assets.';
+    }
+    if (text.includes('reduced-motion') || text.includes('reduced motion') || text.includes('static view')) {
+      return 'Add a @media (prefers-reduced-motion: reduce) CSS rule to disable or pause infinite animations and transitions.';
+    }
+    if (text.includes('image') || text.includes('webp') || text.includes('alt')) {
+      return 'Convert oversized images to WebP/AVIF, add descriptive alt attributes, and set explicit width/height dimensions.';
+    }
+    if (text.includes('form') || text.includes('label') || text.includes('email')) {
+      return 'Add proper <label for="..."> associations, required attributes, and type="email" validation on the form inputs.';
+    }
+    if (text.includes('h1') || text.includes('canonical') || text.includes('sitemap') || text.includes('opengraph')) {
+      return 'Ensure each page has a single <h1>, a <link rel="canonical"> tag, OpenGraph metadata, and a valid /sitemap.xml.';
+    }
+    return remediationTips[categoryKey] || 'Inspect the failing assertion and fix the underlying code causing this check to fail.';
+  };
+
+  const failedEntries = Object.entries(categories).filter(([, cat]) => cat.failed > 0);
+  if (failedEntries.length > 0) {
+    console.log(`${c.yellow}${c.bold}💡 AI-READY FIX PROMPTS (BASED ON FAILED TESTS ONLY):${c.reset}\n`);
+    for (const [key, cat] of failedEntries) {
+      cat.failedTests.forEach((item) => {
+        const fixInstruction = getSpecificFix(item.title, item.reason, key);
+        const evidenceLine = item.evidence && item.evidence.length > 0 ? ` Evidence: ${item.evidence.join(' | ')}.` : '';
+        console.log(`  ${c.red}✖${c.reset} ${c.bold}${item.title}${c.reset}`);
+        if (item.reason) {
+          console.log(`    ${c.red}Reason:${c.reset} ${item.reason}`);
+        }
+        console.log(`    ${c.cyan}Copy & paste into your AI code editor:${c.reset}`);
+        console.log(
+          `    ${c.green}"Fix this failing Playwright audit on ${targetUrl}: Test '${item.title}' failed with '${item.reason || 'assertion failure'}'.${evidenceLine} ${fixInstruction}"${c.reset}\n`
+        );
+      });
+    }
+  }
+
+  console.log(`${c.dim}💡 Run '${c.reset}${c.green}npx playwright-hub report${c.reset}${c.dim}' to launch the interactive Playwright HTML report.${c.reset}
 `);
 }
