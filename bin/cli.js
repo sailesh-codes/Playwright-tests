@@ -106,7 +106,7 @@ ${c.bold}QUICK EXAMPLES${c.reset}
 
 ${c.cyan}───────────────────────────────────────────────────────────────
 🌐 Documentation & Source:
-   https://github.com/saile-sh/Playwright-tests
+   https://github.com/sailesh-codes
 ───────────────────────────────────────────────────────────────${c.reset}
 `);
 }
