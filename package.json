@@ -14,7 +14,8 @@
     ".env.example",
     "run-audit.ps1",
     "run-audit.sh",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "playwright test",
@@ -39,6 +40,7 @@
     "test:visual": "playwright test tests/visual",
     "test:performance": "playwright test tests/performance",
     "test:loading": "playwright test tests/loading",
+    "test:animations": "playwright test tests/animations",
     "test:compliance": "playwright test tests/compliance",
     "test:analytics": "playwright test tests/analytics",
     "test:chaos": "playwright test tests/chaos",
@@ -64,7 +66,7 @@
     "frontend-testing",
     "cli"
   ],
-  "author": "",
+  "author": "Sailesh T",
   "license": "MIT",
   "dependencies": {
     "@axe-core/playwright": "^4.10.1",

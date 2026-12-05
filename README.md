@@ -42,21 +42,38 @@ npx playwright-hub https://example.com --test "accessibility"
 # 4. Launch interactive Playwright UI runner
 npx playwright-hub https://example.com --ui
 
-# 5. List all available suites
+# 5. List all available suites (or raw Playwright specs)
 npx playwright-hub list
+npx playwright-hub list --raw
+
+# 6. Install Chromium browser binaries & show help
+npx playwright-hub install-browsers
+npx playwright-hub help
+```
+
+### Local Repository Scripts
+
+```bash
+npm test                  # Run all 25 audit suites
+npm run test:animations   # Run a specific suite (e.g. animations, loading, security)
+npm run test:ui           # Open Playwright interactive UI
+npm run test:headed       # Run in visible browser window
+npm run test:debug        # Run in Playwright debug mode
+npm run test:report       # Open the HTML test report
 ```
 
 ---
 
 ## Audit Suites
 
-`playwright-hub` provides 24 modular audit suites:
+`playwright-hub` provides 25 modular audit suites:
 
 | Suite (`--suite`) | Focus Area | Key Checks |
 | :--- | :--- | :--- |
 | `basics` | Sanity & SEO Meta | Title, meta tags, broken links, console errors |
 | `frontend` | Responsive & A11y | 320px–1920px viewports, axe-core WCAG 2.1 AA |
 | `loading` | Multi-Page Speed | Discovers internal routes, measures TTFB, DOM Ready & Full Load |
+| `animations` | Animations & Motion | FPS during scroll, GPU compositing, scroll-reveals & overlay safety |
 | `performance` | Core Web Vitals | Long tasks (>50ms), JS heap memory, script bloat |
 | `api` | REST & Latency | Endpoint health, JSON schema, CRUD operations, <2s SLA |
 | `security` | Headers & Leaks | CSP, HSTS, Secure/HttpOnly cookies, sensitive file exposures |
@@ -97,6 +114,7 @@ npx playwright-hub list
 | `--ui` | Launch Playwright visual UI dashboard | `false` |
 | `--headed` | Run browser in visible window | `false` |
 | `--report` | Automatically open HTML report after run | `false` |
+| `--verbose` | Display detailed step-by-step test logs | `false` |
 
 ---
 
@@ -111,6 +129,8 @@ Configure options via `.env` or environment variables:
 | `AUTH_TOKEN` | Bearer token for protected requests | None |
 | `LOAD_TIME_BUDGET_MS` | Max acceptable page load duration (ms) | `5000` |
 | `MAX_AUDIT_PAGES` | Number of internal pages to crawl for speed | `8` |
+| `MIN_ANIMATION_FPS` | Minimum average FPS for `animations` suite | `24` |
+| `STRICT_ANIMATIONS` | Fail on layout-thrashing animations or stalls | `false` |
 | `STRICT_SECURITY` | Strict header enforcement | `false` |
 | `ENV_MODE` | Environment profile (`staging`, `production`) | `staging` |
 

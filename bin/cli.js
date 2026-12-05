@@ -66,6 +66,7 @@ ${c.bold}AUDIT SUITES${c.reset}
   ${c.yellow}visual${c.reset}             Multi-viewport visual baseline regression & pixel stability
   ${c.yellow}performance${c.reset}        Long tasks (>50ms), JS heap memory, third-party bloat
   ${c.yellow}loading${c.reset}            Site-wide multi-page load time benchmark & speed overview
+  ${c.yellow}animations${c.reset}         FPS, GPU compositing, scroll-reveal & overlay safety
   ${c.yellow}compliance${c.reset}         GDPR pre-consent cookie check, privacy & terms links
   ${c.yellow}analytics${c.reset}          DataLayer event validation & ad-blocker crash prevention
   ${c.yellow}chaos${c.reset}              Slow 3G throttling, 500 error boundary fallbacks
@@ -143,6 +144,7 @@ if (command === 'list' || command === 'ls' || command === 'list-tests') {
     { id: 'visual', cat: 'Visual Regression', focus: 'Multi-viewport screenshots & masks', keys: 'desktop, mobile' },
     { id: 'performance', cat: 'Performance & Vitals', focus: 'Long tasks (>50ms), heap & script bloat', keys: 'long tasks, heap' },
     { id: 'loading', cat: 'Page Load & Speed', focus: 'Multi-page load time overview & budget', keys: 'load, ttfb, speed' },
+    { id: 'animations', cat: 'Animations & Motion', focus: 'FPS, GPU compositing, reveals & safety', keys: 'fps, scroll, gpu' },
     { id: 'compliance', cat: 'GDPR & Privacy', focus: 'Pre-consent cookies, CMP & legal links', keys: 'cookies, consent' },
     { id: 'analytics', cat: 'Analytics & Events', focus: 'DataLayer validation & ad-block safety', keys: 'dataLayer, ad-block' },
     { id: 'chaos', cat: 'Chaos & Resilience', focus: 'Slow 3G, 500 error boundary & aborts', keys: 'slow 3g, 500 fallback' },
@@ -385,6 +387,11 @@ switch (suite) {
   case 'speed':
   case 'load-time':
     playwrightArgs.push('tests/loading');
+    break;
+  case 'animations':
+  case 'animation':
+  case 'motion':
+    playwrightArgs.push('tests/animations');
     break;
   case 'compliance':
     playwrightArgs.push('tests/compliance');
